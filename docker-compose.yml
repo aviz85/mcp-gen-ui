@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.server
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+    volumes:
+      - ./configs:/app/configs
+    restart: unless-stopped
+
+  web-app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
+      - VITE_SUPABASE_ANON_KEY=${VITE_SUPABASE_ANON_KEY}
+      - MCP_SERVER_URL=http://mcp-server:3002
+    depends_on:
+      - mcp-server
+    restart: unless-stopped
+
+  codegen-preview:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.preview
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+volumes:
+  node_modules:

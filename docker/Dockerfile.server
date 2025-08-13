@@ -1,0 +1,34 @@
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+COPY turbo.json ./
+COPY tsconfig.json ./
+
+# Copy workspace packages
+COPY packages/mcp-client ./packages/mcp-client
+COPY servers/reference ./servers/reference
+
+# Install dependencies
+RUN npm ci --legacy-peer-deps
+
+# Build the server
+RUN npm run build
+
+# Production image
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy built files
+COPY --from=builder /app/servers/reference/dist ./servers/reference/dist
+COPY --from=builder /app/servers/reference/package*.json ./servers/reference/
+COPY --from=builder /app/node_modules ./node_modules
+
+WORKDIR /app/servers/reference
+
+EXPOSE 3002
+
+CMD ["node", "dist/index.js"]

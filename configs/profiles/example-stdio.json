@@ -1,0 +1,6 @@
+{
+  "name": "example-stdio",
+  "transport": "stdio",
+  "command": "node",
+  "args": ["./servers/reference/dist/index.js", "--stdio"]
+}
