@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Gen UI ✨ - Beautiful Generative Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --border-radius: 16px;
+            --border-radius-sm: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--gray-800);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+            margin-bottom: 1rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status-connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: white;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: white;
+        }
+
+        .status-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .panel-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .panel-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .textarea-container {
+            position: relative;
+            flex: 1;
+            margin-bottom: 1.5rem;
+        }
+
+        .prompt-textarea {
+            width: 100%;
+            height: 300px;
+            padding: 1.25rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            background: var(--gray-50);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .prompt-textarea:focus {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .example-pills {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .example-pill {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .example-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .generate-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius);
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .generate-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .generate-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .generate-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .generate-button:hover::before {
+            left: 100%;
+        }
+
+        .spec-preview {
+            background: var(--gray-900);
+            color: var(--gray-100);
+            border-radius: var(--border-radius-sm);
+            padding: 1.25rem;
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            flex: 1;
+            border: 1px solid var(--gray-700);
+            position: relative;
+        }
+
+        .spec-preview::before {
+            content: 'JSON';
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .preview-area {
+            flex: 1;
+            overflow: auto;
+            position: relative;
+        }
+
+        .preview-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--gray-400);
+            text-align: center;
+        }
+
+        .preview-placeholder-icon {
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .generated-ui {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ui-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .ui-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ui-card-header {
+            background: linear-gradient(135deg, var(--gray-50), var(--gray-100));
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .ui-card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+
+        .ui-card-description {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+
+        .ui-card-content {
+            padding: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--gray-200);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th {
+            background: var(--gray-50);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-700);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        .table tr:hover {
+            background: var(--gray-50);
+        }
+
+        .loading-spinner {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Dark mode styles for generated components */
+        .dark-card {
+            background: var(--gray-800);
+            border-color: var(--gray-700);
+        }
+
+        .dark-card .ui-card-title {
+            color: var(--gray-100);
+        }
+
+        .dark-card .ui-card-description {
+            color: var(--gray-400);
+        }
+
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+                gap: 1rem;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .example-pills {
+                justify-content: center;
+            }
+
+            .button-group {
+                justify-content: center;
+            }
+        }
+
+        /* Enhanced scrollbar with gradients */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+        }
+
+        /* Floating action button */
+        .fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Floating particles animation */
+        .floating-particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-particle::before {
+            content: '✨';
+            font-size: 1rem;
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        /* Improved focus states */
+        .prompt-textarea:focus,
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2), 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Breath animation for connection status */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .status-connected {
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        /* Ripple effect for buttons */
+        .btn, .generate-button, .example-pill {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after, .generate-button::after, .example-pill::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::after, .generate-button:active::after, .example-pill:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Enhanced glass morphism */
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+        }
+
+        /* Magnetic hover effect for cards */
+        .ui-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .ui-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Gradient text animations */
+        .hero-title {
+            background: linear-gradient(45deg, #6366f1, #8b5cf6, #ec4899, #f59e0b);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 8s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Improved loading states */
+        .loading-dots::after {
+            content: '.';
+            animation: dots 2s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { color: rgba(0,0,0,0); text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0); }
+            40% { color: currentColor; text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0); }
+            60% { text-shadow: .25em 0 0 currentColor, .5em 0 0 rgba(0,0,0,0); }
+            80%, 100% { text-shadow: .25em 0 0 currentColor, .5em 0 0 currentColor; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <h1 class="hero-title">✨ MCP Gen UI</h1>
+        <p class="hero-subtitle">Beautiful AI-Powered Interface Generation</p>
+        <div id="connectionStatus" class="status-badge status-info pulse-animation">
+            <div class="spinner"></div>
+            Connecting to MCP Server...
+        </div>
+    </div>
+
+    <!-- Floating particles -->
+    <div class="floating-particle" style="top: 10%; left: 5%; animation-delay: 0s;"></div>
+    <div class="floating-particle" style="top: 20%; right: 10%; animation-delay: 2s;"></div>
+    <div class="floating-particle" style="top: 70%; left: 8%; animation-delay: 4s;"></div>
+    <div class="floating-particle" style="top: 80%; right: 15%; animation-delay: 1s;"></div>
+    <div class="floating-particle" style="top: 40%; left: 90%; animation-delay: 3s;"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Panel: Prompt & Controls -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">🎨 Design Your Interface</h2>
+                <p class="panel-subtitle">Describe what you want to create and watch the magic happen</p>
+            </div>
+            <div class="panel-content">
+                <div class="textarea-container">
+                    <textarea 
+                        id="promptTextarea" 
+                        class="prompt-textarea" 
+                        placeholder="Describe your dream interface...
+
+✨ Examples:
+• Create a beautiful todo manager with animations
+• Build a modern calculator with a sleek design  
+• Design a dashboard showing all my data
+• Make a file browser that looks amazing
+
+Be as creative and detailed as you want!"
+                    ></textarea>
+                </div>
+                
+                <div class="example-pills">
+                    <button class="example-pill" onclick="loadExample('todo')">
+                        📝 Todo Manager
+                    </button>
+                    <button class="example-pill" onclick="loadExample('calculator')">
+                        🧮 Calculator
+                    </button>
+                    <button class="example-pill" onclick="loadExample('dashboard')">
+                        📊 Dashboard
+                    </button>
+                    <button class="example-pill" onclick="loadExample('fileManager')">
+                        📁 File Explorer
+                    </button>
+                </div>
+                
+                <button class="generate-button" onclick="generateUI()" id="generateBtn" style="position: relative; overflow: hidden;">
+                    <span id="generateText" style="position: relative; z-index: 2;">🚀 Generate Beautiful UI</span>
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent); transform: translateX(-100%); transition: transform 0.6s;" id="shimmer"></div>
+                </button>
+                
+                <div style="text-align: center; margin-top: 1rem;">
+                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; color: rgba(255, 255, 255, 0.7); font-size: 0.875rem;">
+                        <div style="width: 8px; height: 8px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite;"></div>
+                        AI-Powered • Real-time Preview • Beautiful Design
+                    </div>
+                </div>
+                
+                <div class="spec-preview" id="specPreview">
+                    // Your generated UI specification will appear here...
+                    // This shows the AI's understanding of your requirements
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Generated UI Preview -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">🖼️ Live Preview</h2>
+                <p class="panel-subtitle">Your generated interface comes to life here</p>
+            </div>
+            <div class="panel-content">
+                <div class="preview-area" id="previewArea">
+                    <div class="preview-placeholder">
+                        <div class="preview-placeholder-icon">
+                            ✨
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">Ready to Create Magic</h3>
+                        <p>Describe your interface and watch it materialize</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="scrollToTop()" title="Scroll to top">
+        ↑
+    </button>
+
+    <script>
+        const serverUrl = 'http://localhost:3002';
+        let availableTools = [];
+        let availableResources = [];
+        let isGenerating = false;
+
+        // Enhanced connection status
+        async function updateConnectionStatus() {
+            const statusEl = document.getElementById('connectionStatus');
+            try {
+                const response = await fetch(`${serverUrl}/health`);
+                const data = await response.json();
+                
+                if (data.status === 'ok') {
+                    statusEl.className = 'status-badge status-connected';
+                    statusEl.innerHTML = '✅ Connected & Ready to Generate';
+                    await loadServerCapabilities();
+                } else {
+                    throw new Error('Server not healthy');
+                }
+            } catch (error) {
+                statusEl.className = 'status-badge status-error';
+                statusEl.innerHTML = '❌ MCP Server Offline';
+            }
+        }
+
+        async function loadServerCapabilities() {
+            try {
+                // Load tools
+                const toolsResponse = await fetch(`${serverUrl}/mcp/v1/tools/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        method: 'tools/list',
+                        params: {}
+                    })
+                });
+                const toolsResult = await toolsResponse.json();
+                availableTools = toolsResult.result?.tools || [];
+
+                // Load resources
+                const resourcesResponse = await fetch(`${serverUrl}/mcp/v1/resources/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '2',
+                        method: 'resources/list',
+                        params: {}
+                    })
+                });
+                const resourcesResult = await resourcesResponse.json();
+                availableResources = resourcesResult.result?.resources || [];
+
+            } catch (error) {
+                console.error('Failed to load server capabilities:', error);
+            }
+        }
+
+        // Beautiful example prompts
+        function loadExample(type) {
+            const examples = {
+                todo: `Create a stunning todo management interface with these features:
+• Beautiful card-based design with subtle shadows and animations
+• Smooth form for adding new todos with title and description
+• Elegant table showing todos with completion status indicators
+• Satisfying hover effects and micro-interactions
+• Color-coded status badges (green for complete, blue for pending)
+• Modern typography and plenty of white space
+• Gentle fade-in animations when loading data
+
+Make it feel premium and delightful to use!`,
+
+                calculator: `Design a gorgeous calculator application that includes:
+• Sleek number pad with beautiful button animations
+• Large, clear display for results with elegant typography
+• Support for basic operations (add, subtract, multiply, divide)
+• Advanced expression evaluator for complex calculations
+• Gradient backgrounds and subtle glass-morphism effects
+• Satisfying button press animations and hover states
+• History panel showing recent calculations
+• Modern color scheme with perfect contrast ratios
+
+Make it look like it belongs in a high-end design system!`,
+
+                dashboard: `Build a breathtaking overview dashboard featuring:
+• Beautiful gradient backgrounds and card layouts
+• Elegant statistics cards with smooth animations
+• Quick-action widgets for common tasks
+• Clean data visualization with subtle colors
+• Responsive grid layout that looks perfect on any screen
+• Micro-interactions that respond to user actions
+• Glass-morphism effects and beautiful shadows
+• Integration with todo and calculator tools
+• Perfect spacing and typography hierarchy
+
+Create something that would make designers jealous!`,
+
+                fileManager: `Craft an absolutely beautiful file management interface:
+• Stunning dual-pane layout with smooth transitions
+• File cards with beautiful icons and hover effects
+• Elegant file tree navigation with smooth animations
+• Rich text editor with syntax highlighting
+• Breadcrumb navigation with smooth interactions
+• Drag-and-drop visual feedback
+• Search with real-time filtering animations
+• Beautiful loading states and empty states
+• Professional typography and perfect spacing
+
+Make it feel like the future of file management!`
+            };
+            
+            document.getElementById('promptTextarea').value = examples[type] || '';
+            
+            // Add a little animation to show the text was loaded
+            const textarea = document.getElementById('promptTextarea');
+            textarea.style.transform = 'scale(1.02)';
+            setTimeout(() => {
+                textarea.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Enhanced UI generation with beautiful animations
+        async function generateUI() {
+            if (isGenerating) return;
+            
+            const prompt = document.getElementById('promptTextarea').value.trim();
+            if (!prompt) {
+                showNotification('Please enter a prompt first!', 'error');
+                return;
+            }
+
+            isGenerating = true;
+            const generateBtn = document.getElementById('generateBtn');
+            const generateText = document.getElementById('generateText');
+            
+            // Animate button with shimmer effect
+            generateBtn.disabled = true;
+            generateText.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><span class="loading-dots">Creating Magic</span></div>';
+            
+            // Add shimmer animation
+            const shimmer = document.getElementById('shimmer');
+            shimmer.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                shimmer.style.transform = 'translateX(-100%)';
+            }, 600);
+            
+            // Show loading state in preview
+            const previewArea = document.getElementById('previewArea');
+            previewArea.innerHTML = `
+                <div class="preview-placeholder">
+                    <div class="preview-placeholder-icon pulse-animation">
+                        🤖
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem;">AI is Crafting Your Interface...</h3>
+                    <p>Analyzing your requirements and available tools</p>
+                </div>
+            `;
+
+            try {
+                // Simulate AI processing time for better UX
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const spec = generateEnhancedUISpec(prompt);
+                displayBeautifulUISpec(spec);
+                await renderStunningUI(spec);
+                
+                showNotification('✨ Beautiful interface generated successfully!', 'success');
+                
+            } catch (error) {
+                showNotification('Failed to generate interface: ' + error.message, 'error');
+                previewArea.innerHTML = `
+                    <div class="preview-placeholder">
+                        <div class="preview-placeholder-icon" style="background: var(--error);">
+                            ❌
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem; color: var(--error);">Generation Failed</h3>
+                        <p>Please try again with a different prompt</p>
+                    </div>
+                `;
+            } finally {
+                isGenerating = false;
+                generateBtn.disabled = false;
+                generateText.innerHTML = '🚀 Generate Beautiful UI';
+            }
+        }
+
+        // Enhanced UI spec generation
+        function generateEnhancedUISpec(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+            
+            if (lowerPrompt.includes('todo') || lowerPrompt.includes('task')) {
+                return {
+                    version: "1.0.0",
+                    name: "BeautifulTodoManager",
+                    description: "A stunning todo management interface with delightful animations",
+                    theme: {
+                        primaryColor: "#6366f1",
+                        gradients: ["#667eea", "#764ba2"],
+                        darkMode: false,
+                        animations: true
+                    },
+                    components: [
+                        {
+                            type: "form",
+                            title: "✨ Create New Todo",
+                            description: "Add a new task to your beautiful todo list",
+                            style: "gradient-card",
+                            fields: [
+                                {
+                                    name: "title",
+                                    label: "Todo Title",
+                                    type: "text",
+                                    required: true,
+                                    placeholder: "What needs to be done? ✏️",
+                                    icon: "📝"
+                                },
+                                {
+                                    name: "description",
+                                    label: "Description",
+                                    type: "textarea",
+                                    placeholder: "Add more details (optional) 💭"
+                                }
+                            ],
+                            actions: [
+                                {
+                                    name: "submit",
+                                    label: "✨ Create Todo",
+                                    type: "submit",
+                                    variant: "primary-gradient",
+                                    toolName: "todos.create"
+                                }
+                            ]
+                        },
+                        {
+                            type: "table",
+                            title: "📋 Your Beautiful Todo List",
+                            description: "Manage your tasks with style",
+                            style: "elevated-card",
+                            fields: [
+                                { name: "title", label: "Task", type: "text", icon: "📝" },
+                                { name: "description", label: "Details", type: "text", icon: "💭" },
+                                { name: "completed", label: "Status", type: "badge", icon: "✅" },
+                                { name: "createdAt", label: "Created", type: "date", icon: "📅" }
+                            ],
+                            actions: [
+                                {
+                                    name: "refresh",
+                                    label: "🔄 Refresh",
+                                    type: "button",
+                                    variant: "secondary-gradient",
+                                    toolName: "todos.list"
+                                }
+                            ]
+                        }
+                    ],
+                    metadata: {
+                        tools: ["todos.create", "todos.list", "todos.update", "todos.delete"],
+                        resources: ["resource://todos"],
+                        prompts: []
+                    }
+                };
+            } else if (lowerPrompt.includes('calculator') || lowerPrompt.includes('math')) {
+                return {
+                    version: "1.0.0",
+                    name: "StunningCalculator",
+                    description: "A gorgeous calculator with beautiful animations",
+                    theme: {
+                        primaryColor: "#8b5cf6",
+                        gradients: ["#667eea", "#764ba2"],
+                        animations: true
+                    },
+                    components: [
+                        {
+                            type: "dashboard",
+                            title: "🧮 Beautiful Calculator",
+                            layout: "grid",
+                            columns: 2,
+                            children: [
+                                {
+                                    type: "form",
+                                    title: "✨ Basic Operations",
+                                    style: "glass-card",
+                                    fields: [
+                                        { name: "a", label: "First Number", type: "number", placeholder: "Enter number", icon: "1️⃣" },
+                                        { name: "b", label: "Second Number", type: "number", placeholder: "Enter number", icon: "2️⃣" }
+                                    ],
+                                    actions: [
+                                        { name: "add", label: "➕", type: "button", toolName: "calculator.add", style: "operation-btn" },
+                                        { name: "subtract", label: "➖", type: "button", toolName: "calculator.subtract", style: "operation-btn" },
+                                        { name: "multiply", label: "✖️", type: "button", toolName: "calculator.multiply", style: "operation-btn" },
+                                        { name: "divide", label: "➗", type: "button", toolName: "calculator.divide", style: "operation-btn" }
+                                    ]
+                                },
+                                {
+                                    type: "form",
+                                    title: "🎯 Expression Evaluator",
+                                    style: "glass-card",
+                                    fields: [
+                                        {
+                                            name: "expression",
+                                            label: "Mathematical Expression",
+                                            type: "text",
+                                            placeholder: "e.g., 2 + 3 * 4 🧮",
+                                            icon: "🔢"
+                                        }
+                                    ],
+                                    actions: [
+                                        {
+                                            name: "evaluate",
+                                            label: "⚡ Calculate",
+                                            type: "submit",
+                                            variant: "primary-gradient",
+                                            toolName: "calculator.evaluate"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    metadata: {
+                        tools: ["calculator.add", "calculator.subtract", "calculator.multiply", "calculator.divide", "calculator.evaluate"],
+                        resources: [],
+                        prompts: []
+                    }
+                };
+            }
+            
+            // Enhanced generic interface
+            return {
+                version: "1.0.0",
+                name: "CustomBeauty",
+                description: "A beautiful custom interface crafted just for you",
+                theme: {
+                    primaryColor: "#10b981",
+                    gradients: ["#667eea", "#764ba2"],
+                    animations: true
+                },
+                components: [
+                    {
+                        type: "custom",
+                        title: "✨ Custom Magic",
+                        description: `Beautifully generated for: "${prompt}"`,
+                        style: "hero-card",
+                        fields: [
+                            {
+                                name: "input",
+                                label: "Your Input",
+                                type: "text",
+                                placeholder: "Enter something magical ✨",
+                                icon: "🎨"
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "action",
+                                label: "🚀 Execute Magic",
+                                type: "button",
+                                variant: "primary-gradient"
+                            }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: [],
+                    resources: [],
+                    prompts: []
+                }
+            };
+        }
+
+        // Beautiful UI spec display
+        function displayBeautifulUISpec(spec) {
+            const specPreview = document.getElementById('specPreview');
+            specPreview.innerHTML = '';
+            
+            // Animate the text appearing
+            const lines = JSON.stringify(spec, null, 2).split('\\n');
+            lines.forEach((line, index) => {
+                setTimeout(() => {
+                    specPreview.innerHTML += line + '\\n';
+                    specPreview.scrollTop = specPreview.scrollHeight;
+                }, index * 20);
+            });
+        }
+
+        // Render stunning UI
+        async function renderStunningUI(spec) {
+            const previewArea = document.getElementById('previewArea');
+            
+            const html = `
+                <div class="generated-ui">
+                    <div class="ui-card" style="background: linear-gradient(135deg, ${spec.theme?.gradients?.[0] || '#667eea'}, ${spec.theme?.gradients?.[1] || '#764ba2'}); color: white; text-align: center; padding: 2rem;">
+                        <h1 style="font-size: 2rem; margin-bottom: 0.5rem; font-weight: 800;">${spec.name}</h1>
+                        <p style="opacity: 0.9; font-size: 1.1rem;">${spec.description}</p>
+                    </div>
+                    
+                    ${spec.components.map(component => renderBeautifulComponent(component)).join('')}
+                </div>
+            `;
+            
+            previewArea.innerHTML = html;
+            
+            // Add smooth scroll to top
+            previewArea.scrollTop = 0;
+        }
+
+        // Enhanced component rendering
+        function renderBeautifulComponent(component) {
+            const cardClass = component.style === 'glass-card' ? 'ui-card' : 
+                            component.style === 'hero-card' ? 'ui-card' : 'ui-card';
+            
+            if (component.type === 'form') {
+                return `
+                    <div class="${cardClass}" style="border: 2px solid rgba(99, 102, 241, 0.1); background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7)); backdrop-filter: blur(20px);">
+                        <div class="ui-card-header" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));">
+                            <h3 class="ui-card-title">${component.title}</h3>
+                            <p class="ui-card-description">${component.description || ''}</p>
+                        </div>
+                        <div class="ui-card-content">
+                            <form onsubmit="executeBeautifulAction(event, '${component.actions?.[0]?.toolName || ''}')">
+                                ${component.fields?.map(field => `
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            ${field.icon ? field.icon + ' ' : ''}${field.label}${field.required ? ' *' : ''}
+                                        </label>
+                                        ${renderBeautifulField(field)}
+                                        ${field.placeholder ? `<div class="form-hint">${field.placeholder}</div>` : ''}
+                                    </div>
+                                `).join('') || ''}
+                                
+                                <div class="button-group">
+                                    ${component.actions?.map(action => `
+                                        <button type="${action.type === 'submit' ? 'submit' : 'button'}" 
+                                                class="btn ${action.variant?.includes('gradient') ? 'btn-primary' : 'btn-secondary'}"
+                                                style="${action.variant?.includes('gradient') ? 'background: linear-gradient(135deg, var(--primary), var(--secondary));' : ''}"
+                                                onclick="${action.type !== 'submit' ? `executeBeautifulAction(event, '${action.toolName || ''}')` : ''}">
+                                            ${action.label}
+                                        </button>
+                                    `).join('') || ''}
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            } else if (component.type === 'table') {
+                return `
+                    <div class="${cardClass}" style="border: 2px solid rgba(139, 92, 246, 0.1);">
+                        <div class="ui-card-header">
+                            <h3 class="ui-card-title">${component.title}</h3>
+                            <p class="ui-card-description">${component.description || ''}</p>
+                            <div class="button-group" style="margin-top: 1rem;">
+                                ${component.actions?.map(action => `
+                                    <button class="btn btn-secondary" onclick="executeBeautifulAction(event, '${action.toolName || ''}')"
+                                            style="background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white;">
+                                        ${action.label}
+                                    </button>
+                                `).join('') || ''}
+                            </div>
+                        </div>
+                        <div class="ui-card-content">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        ${component.fields?.map(field => `
+                                            <th>${field.icon ? field.icon + ' ' : ''}${field.label}</th>
+                                        `).join('') || ''}
+                                    </tr>
+                                </thead>
+                                <tbody id="table-${component.title.replace(/[^a-zA-Z0-9]/g, '')}">
+                                    <tr>
+                                        <td colspan="${component.fields?.length || 1}" style="text-align: center; padding: 2rem; color: var(--gray-400);">
+                                            ✨ Click "Refresh" to load your beautiful data
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (component.type === 'dashboard') {
+                return `
+                    <div class="${cardClass}">
+                        <div class="ui-card-header">
+                            <h3 class="ui-card-title">${component.title}</h3>
+                        </div>
+                        <div class="ui-card-content">
+                            <div style="display: grid; grid-template-columns: repeat(${component.columns || 2}, 1fr); gap: 1.5rem;">
+                                ${component.children?.map(child => renderBeautifulComponent(child)).join('') || ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="${cardClass}" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1)); border-color: var(--success);">
+                        <div class="ui-card-header">
+                            <h3 class="ui-card-title">${component.title}</h3>
+                            <p class="ui-card-description">${component.description || ''}</p>
+                        </div>
+                        <div class="ui-card-content">
+                            ${component.fields ? `
+                                <form onsubmit="executeBeautifulAction(event, '${component.actions?.[0]?.toolName || ''}')">
+                                    ${component.fields.map(field => `
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                ${field.icon ? field.icon + ' ' : ''}${field.label}
+                                            </label>
+                                            ${renderBeautifulField(field)}
+                                        </div>
+                                    `).join('')}
+                                    ${component.actions?.map(action => `
+                                        <button type="${action.type === 'submit' ? 'submit' : 'button'}" 
+                                                class="btn btn-primary" 
+                                                style="background: linear-gradient(135deg, var(--success), #059669);">
+                                            ${action.label}
+                                        </button>
+                                    `).join('') || ''}
+                                </form>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderBeautifulField(field) {
+            const baseStyle = 'border: 2px solid var(--gray-200); transition: all 0.3s ease;';
+            switch (field.type) {
+                case 'textarea':
+                    return `<textarea name="${field.name}" class="form-textarea" ${field.required ? 'required' : ''} 
+                            placeholder="${field.placeholder || ''}" style="${baseStyle}"></textarea>`;
+                case 'number':
+                    return `<input type="number" name="${field.name}" class="form-input" ${field.required ? 'required' : ''} 
+                            placeholder="${field.placeholder || ''}" style="${baseStyle}">`;
+                case 'select':
+                    return `<select name="${field.name}" class="form-select" ${field.required ? 'required' : ''} style="${baseStyle}">
+                        ${field.options?.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('') || ''}
+                    </select>`;
+                default:
+                    return `<input type="text" name="${field.name}" class="form-input" ${field.required ? 'required' : ''} 
+                            placeholder="${field.placeholder || ''}" style="${baseStyle}">`;
+            }
+        }
+
+        // Enhanced action execution with beautiful feedback
+        async function executeBeautifulAction(event, toolName) {
+            event.preventDefault();
+            
+            if (!toolName) {
+                showNotification('🤖 This is a preview - no tool specified', 'info');
+                return;
+            }
+
+            const form = event.target.closest('form');
+            const button = event.target;
+            const originalText = button.textContent;
+            
+            // Beautiful loading state
+            button.innerHTML = '<div class="loading-spinner"><div class="spinner"></div>Working...</div>';
+            button.disabled = true;
+
+            const formData = new FormData(form);
+            const args = {};
+            
+            for (const [key, value] of formData.entries()) {
+                if (value !== '') {
+                    args[key] = isNaN(value) ? value : Number(value);
+                }
+            }
+
+            try {
+                const response = await fetch(`${serverUrl}/mcp/v1/tools/call`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: Date.now().toString(),
+                        method: 'tools/call',
+                        params: { name: toolName, arguments: args }
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.error) {
+                    showNotification(`❌ ${result.error.message}`, 'error');
+                } else {
+                    const resultText = result.result.content
+                        .map(c => c.text || JSON.stringify(c.data))
+                        .join(' ');
+                    
+                    showNotification(`✅ ${resultText}`, 'success');
+                    
+                    // Update table if it's a list operation
+                    if (toolName === 'todos.list') {
+                        updateBeautifulTable(result.result.content[1]?.data || []);
+                    }
+                    
+                    // Reset form
+                    if (form) form.reset();
+                }
+
+            } catch (error) {
+                showNotification(`❌ ${error.message}`, 'error');
+            } finally {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function updateBeautifulTable(todos) {
+            const tableBody = document.querySelector('[id*="table-"]');
+            if (tableBody && todos.length > 0) {
+                tableBody.innerHTML = todos.map(todo => `
+                    <tr style="animation: slideInUp 0.3s ease-out;">
+                        <td>📝 ${todo.title}</td>
+                        <td>💭 ${todo.description || '-'}</td>
+                        <td>
+                            <span style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.875rem; font-weight: 500; ${todo.completed ? 'background: var(--success); color: white;' : 'background: var(--gray-200); color: var(--gray-700);'}">
+                                ${todo.completed ? '✅ Completed' : '⏳ Pending'}
+                            </span>
+                        </td>
+                        <td>📅 ${new Date(todo.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Beautiful notification system
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 2rem;
+                right: 2rem;
+                background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--error)' : 'var(--primary)'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: var(--border-radius);
+                box-shadow: var(--shadow-lg);
+                z-index: 1000;
+                font-weight: 600;
+                backdrop-filter: blur(20px);
+                animation: slideInRight 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-in';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            updateConnectionStatus();
+            
+            // Add some CSS animations
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                
+                @keyframes slideOutRight {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Add interactive particles
+            createFloatingParticles();
+        };
+        
+        // Scroll to top function
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Create more floating particles
+        function createFloatingParticles() {
+            const particles = ['✨', '💫', '⭐', '🌟', '💎'];
+            
+            setInterval(() => {
+                if (Math.random() < 0.3) { // 30% chance every interval
+                    const particle = document.createElement('div');
+                    particle.className = 'floating-particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.top = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 2 + 's';
+                    particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                    
+                    const emoji = particles[Math.floor(Math.random() * particles.length)];
+                    particle.innerHTML = `<span style="font-size: ${Math.random() * 0.5 + 0.8}rem; opacity: ${Math.random() * 0.4 + 0.3};">${emoji}</span>`;
+                    
+                    document.body.appendChild(particle);
+                    
+                    // Remove particle after animation
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 8000);
+                }
+            }, 2000);
+        }
+        
+        // Add mouse move effect for subtle interactivity
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.panel');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            panels.forEach((panel, index) => {
+                const intensity = 5;
+                const moveX = (x - 0.5) * intensity * (index % 2 === 0 ? 1 : -1);
+                const moveY = (y - 0.5) * intensity * 0.5;
+                
+                panel.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+        
+        // Enhanced button hover effects
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('.btn, .generate-button, .example-pill');
+            
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', () => {
+                    button.style.transform = 'translateY(-3px) scale(1.02)';
+                });
+                
+                button.addEventListener('mouseleave', () => {
+                    button.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

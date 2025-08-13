@@ -1,0 +1,37 @@
+# Example prompts for MCP UI generation
+
+## Todo Management Interface
+Create a comprehensive todo management interface with the following features:
+- A form to add new todos with title and description
+- A table showing all todos with their completion status
+- Buttons to mark todos as complete/incomplete
+- Filter options for completed and pending todos
+- Delete functionality for unwanted todos
+Make it clean and user-friendly with a modern card-based design.
+
+## Calculator Dashboard
+Build a calculator application that includes:
+- Basic arithmetic operations (add, subtract, multiply, divide) with two number inputs
+- An expression evaluator for complex calculations like "2 + 3 * 4"
+- A history section showing recent calculations
+- Clear, large buttons for each operation
+- Results displayed prominently
+Design it like a professional calculator app.
+
+## File Management Interface
+Create a file browser and manager that allows users to:
+- Browse directories and list files with details (name, size, type, modified date)
+- Read file contents in a text viewer panel
+- Create new files with a built-in editor
+- Navigate through folder structures
+- Display file information in a table format
+Make it look like a modern file explorer with dual-pane layout.
+
+## System Dashboard
+Design a comprehensive dashboard showing:
+- Overview statistics (number of todos, file operations, etc.)
+- Quick action widgets for common tasks
+- Recent activity feed
+- System status indicators
+- Navigation cards for different sections
+Create a modern, responsive layout with colorful widgets and good spacing.

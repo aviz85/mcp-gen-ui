@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Gen UI - Generative UI Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            height: calc(100vh - 100px);
+        }
+        .prompt-section {
+            display: flex;
+            flex-direction: column;
+        }
+        .preview-section {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            overflow: auto;
+        }
+        textarea {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            resize: vertical;
+            min-height: 200px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .generated-ui {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px 0;
+        }
+        .example-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .example-buttons button {
+            background-color: #6c757d;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status.success { background: #d4edda; color: #155724; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        .status.info { background: #d1ecf1; color: #0c5460; }
+        .spec-preview {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .generated-component {
+            border: 2px solid #28a745;
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            margin: 10px 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .form-group small {
+            color: #666;
+            font-size: 12px;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 10px 0;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎨 MCP Gen UI - Generative UI Demo</h1>
+    <p>AI-powered UI generation based on MCP server capabilities</p>
+    
+    <div class="layout">
+        <!-- Left Panel: Prompt & Controls -->
+        <div class="prompt-section">
+            <div class="container">
+                <h2>✍️ Describe Your UI</h2>
+                <textarea id="prompt" placeholder="Describe what kind of UI you want to generate...
+Examples:
+- Create a todo management interface
+- Build a calculator app
+- Make a file browser
+- Design a dashboard for todos and calculations"></textarea>
+                
+                <div class="example-buttons">
+                    <button onclick="loadExample('todo')">Todo Manager</button>
+                    <button onclick="loadExample('calculator')">Calculator App</button>
+                    <button onclick="loadExample('dashboard')">Dashboard</button>
+                    <button onclick="loadExample('fileManager')">File Manager</button>
+                </div>
+                
+                <button onclick="generateUI()" id="generateBtn">🚀 Generate UI</button>
+                
+                <div id="status"></div>
+            </div>
+            
+            <div class="container">
+                <h3>📋 Generated UI Specification</h3>
+                <div id="specPreview" class="spec-preview">
+                    UI specification will appear here...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel: Generated UI Preview -->
+        <div class="preview-section">
+            <h2>🖼️ Generated UI Preview</h2>
+            <div id="previewArea">
+                <p style="text-align: center; color: #666; font-style: italic;">
+                    Generated UI will appear here...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const serverUrl = 'http://localhost:3002';
+        let availableTools = [];
+        let availableResources = [];
+
+        // Load MCP server capabilities on page load
+        async function loadServerCapabilities() {
+            try {
+                // Load tools
+                const toolsResponse = await fetch(`${serverUrl}/mcp/v1/tools/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        method: 'tools/list',
+                        params: {}
+                    })
+                });
+                const toolsResult = await toolsResponse.json();
+                availableTools = toolsResult.result?.tools || [];
+
+                // Load resources
+                const resourcesResponse = await fetch(`${serverUrl}/mcp/v1/resources/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '2',
+                        method: 'resources/list',
+                        params: {}
+                    })
+                });
+                const resourcesResult = await resourcesResponse.json();
+                availableResources = resourcesResult.result?.resources || [];
+
+                showStatus('✅ Connected to MCP Server - Ready to generate UIs!', 'success');
+            } catch (error) {
+                showStatus('❌ Could not connect to MCP Server. Make sure it\'s running.', 'error');
+            }
+        }
+
+        function loadExample(type) {
+            const examples = {
+                todo: `Create a comprehensive todo management interface that allows me to:
+- Add new todos with title and description
+- View all todos in a clean list
+- Mark todos as complete/incomplete
+- Delete todos
+- Filter between completed and pending todos
+Make it user-friendly with a modern card-based design.`,
+
+                calculator: `Build a calculator application that can:
+- Perform basic arithmetic operations (add, subtract, multiply, divide)
+- Evaluate complex mathematical expressions
+- Show the calculation history
+- Have a clean numeric keypad interface
+Make it look like a professional calculator app.`,
+
+                dashboard: `Design a comprehensive dashboard that shows:
+- Overview of all todos (completed vs pending)
+- Quick calculator for basic math
+- Recent file operations
+- Stats and metrics in cards
+- Navigation between different sections
+Create a modern, responsive layout with widgets.`,
+
+                fileManager: `Create a file management interface that lets me:
+- Browse directories and files
+- Read file contents in a viewer
+- Write/create new files
+- Show file details (size, type, modified date)
+- Navigate through the file system
+Make it look like a modern file explorer.`
+            };
+            
+            document.getElementById('prompt').value = examples[type] || '';
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        // Mock UI generator (simulates LLM response)
+        function generateUI() {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) {
+                showStatus('Please enter a prompt first!', 'error');
+                return;
+            }
+
+            showStatus('🤖 Generating UI specification...', 'info');
+            document.getElementById('generateBtn').disabled = true;
+
+            // Simulate AI generation delay
+            setTimeout(() => {
+                const spec = generateUISpec(prompt);
+                displayUISpec(spec);
+                renderGeneratedUI(spec);
+                showStatus('✅ UI generated successfully!', 'success');
+                document.getElementById('generateBtn').disabled = false;
+            }, 2000);
+        }
+
+        // Mock UI spec generator based on prompt analysis
+        function generateUISpec(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+            
+            if (lowerPrompt.includes('todo') || lowerPrompt.includes('task')) {
+                return generateTodoUISpec();
+            } else if (lowerPrompt.includes('calculator') || lowerPrompt.includes('math')) {
+                return generateCalculatorUISpec();
+            } else if (lowerPrompt.includes('dashboard') || lowerPrompt.includes('overview')) {
+                return generateDashboardUISpec();
+            } else if (lowerPrompt.includes('file') || lowerPrompt.includes('browser')) {
+                return generateFileManagerUISpec();
+            } else {
+                return generateGenericUISpec(prompt);
+            }
+        }
+
+        function generateTodoUISpec() {
+            return {
+                version: "1.0.0",
+                name: "Todo Manager",
+                description: "A comprehensive todo management interface",
+                components: [
+                    {
+                        type: "form",
+                        title: "Add New Todo",
+                        description: "Create a new todo item",
+                        fields: [
+                            {
+                                name: "title",
+                                label: "Todo Title",
+                                type: "text",
+                                required: true,
+                                placeholder: "Enter todo title"
+                            },
+                            {
+                                name: "description",
+                                label: "Description",
+                                type: "textarea",
+                                placeholder: "Optional description"
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "create",
+                                label: "Add Todo",
+                                type: "submit",
+                                variant: "primary",
+                                toolName: "todos.create"
+                            }
+                        ]
+                    },
+                    {
+                        type: "table",
+                        title: "Todo List",
+                        description: "All your todos",
+                        fields: [
+                            { name: "title", label: "Title", type: "text" },
+                            { name: "description", label: "Description", type: "text" },
+                            { name: "completed", label: "Status", type: "boolean" }
+                        ],
+                        actions: [
+                            {
+                                name: "refresh",
+                                label: "Refresh",
+                                type: "button",
+                                toolName: "todos.list"
+                            }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: ["todos.create", "todos.list"],
+                    resources: ["resource://todos"],
+                    prompts: []
+                }
+            };
+        }
+
+        function generateCalculatorUISpec() {
+            return {
+                version: "1.0.0",
+                name: "Calculator App",
+                description: "A powerful calculator interface",
+                components: [
+                    {
+                        type: "form",
+                        title: "Basic Calculator",
+                        layout: "grid",
+                        columns: 2,
+                        fields: [
+                            {
+                                name: "a",
+                                label: "First Number",
+                                type: "number",
+                                required: true
+                            },
+                            {
+                                name: "b",
+                                label: "Second Number",
+                                type: "number",
+                                required: true
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "add",
+                                label: "Add (+)",
+                                type: "button",
+                                toolName: "calculator.add"
+                            },
+                            {
+                                name: "subtract",
+                                label: "Subtract (-)",
+                                type: "button",
+                                toolName: "calculator.subtract"
+                            },
+                            {
+                                name: "multiply",
+                                label: "Multiply (×)",
+                                type: "button",
+                                toolName: "calculator.multiply"
+                            },
+                            {
+                                name: "divide",
+                                label: "Divide (÷)",
+                                type: "button",
+                                toolName: "calculator.divide"
+                            }
+                        ]
+                    },
+                    {
+                        type: "form",
+                        title: "Expression Evaluator",
+                        fields: [
+                            {
+                                name: "expression",
+                                label: "Mathematical Expression",
+                                type: "text",
+                                required: true,
+                                placeholder: "e.g., 2 + 3 * 4"
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "evaluate",
+                                label: "Calculate",
+                                type: "submit",
+                                toolName: "calculator.evaluate"
+                            }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: ["calculator.add", "calculator.subtract", "calculator.multiply", "calculator.divide", "calculator.evaluate"],
+                    resources: [],
+                    prompts: []
+                }
+            };
+        }
+
+        function generateDashboardUISpec() {
+            return {
+                version: "1.0.0",
+                name: "MCP Dashboard",
+                description: "A comprehensive dashboard showing all capabilities",
+                components: [
+                    {
+                        type: "dashboard",
+                        title: "Overview Dashboard",
+                        layout: "grid",
+                        columns: 3,
+                        children: [
+                            {
+                                type: "custom",
+                                title: "Quick Calculator",
+                                description: "Perform quick calculations",
+                                fields: [
+                                    {
+                                        name: "expression",
+                                        label: "Expression",
+                                        type: "text",
+                                        placeholder: "2 + 2"
+                                    }
+                                ],
+                                actions: [
+                                    {
+                                        name: "calc",
+                                        label: "Calculate",
+                                        type: "button",
+                                        toolName: "calculator.evaluate"
+                                    }
+                                ]
+                            },
+                            {
+                                type: "custom",
+                                title: "Quick Todo",
+                                description: "Add a quick todo",
+                                fields: [
+                                    {
+                                        name: "title",
+                                        label: "Todo",
+                                        type: "text",
+                                        placeholder: "What needs to be done?"
+                                    }
+                                ],
+                                actions: [
+                                    {
+                                        name: "add",
+                                        label: "Add",
+                                        type: "button",
+                                        toolName: "todos.create"
+                                    }
+                                ]
+                            },
+                            {
+                                type: "custom",
+                                title: "System Stats",
+                                description: "Server status and capabilities"
+                            }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: ["todos.create", "calculator.evaluate", "todos.list"],
+                    resources: ["resource://todos"],
+                    prompts: []
+                }
+            };
+        }
+
+        function generateFileManagerUISpec() {
+            return {
+                version: "1.0.0",
+                name: "File Manager",
+                description: "Browse and manage files",
+                components: [
+                    {
+                        type: "form",
+                        title: "File Operations",
+                        fields: [
+                            {
+                                name: "path",
+                                label: "File/Directory Path",
+                                type: "text",
+                                placeholder: ".",
+                                defaultValue: "."
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "list",
+                                label: "List Files",
+                                type: "button",
+                                toolName: "files.list"
+                            },
+                            {
+                                name: "read",
+                                label: "Read File",
+                                type: "button",
+                                toolName: "files.read"
+                            }
+                        ]
+                    },
+                    {
+                        type: "form",
+                        title: "Create/Write File",
+                        fields: [
+                            {
+                                name: "path",
+                                label: "File Path",
+                                type: "text",
+                                required: true,
+                                placeholder: "filename.txt"
+                            },
+                            {
+                                name: "content",
+                                label: "File Content",
+                                type: "textarea",
+                                required: true
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "write",
+                                label: "Write File",
+                                type: "submit",
+                                toolName: "files.write"
+                            }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: ["files.list", "files.read", "files.write"],
+                    resources: ["resource://files/readme", "resource://files/package"],
+                    prompts: []
+                }
+            };
+        }
+
+        function generateGenericUISpec(prompt) {
+            return {
+                version: "1.0.0",
+                name: "Custom Interface",
+                description: "Generated interface based on your request",
+                components: [
+                    {
+                        type: "custom",
+                        title: "Custom Component",
+                        description: `Generated for: "${prompt}"`,
+                        fields: [
+                            {
+                                name: "input",
+                                label: "Input",
+                                type: "text",
+                                placeholder: "Enter your input"
+                            }
+                        ],
+                        actions: [
+                            {
+                                name: "action",
+                                label: "Execute",
+                                type: "button"
+                            }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: [],
+                    resources: [],
+                    prompts: []
+                }
+            };
+        }
+
+        function displayUISpec(spec) {
+            document.getElementById('specPreview').textContent = JSON.stringify(spec, null, 2);
+        }
+
+        function renderGeneratedUI(spec) {
+            const previewArea = document.getElementById('previewArea');
+            previewArea.innerHTML = `
+                <div class="generated-component">
+                    <h2>${spec.name}</h2>
+                    <p>${spec.description}</p>
+                    ${spec.components.map(component => renderComponent(component)).join('')}
+                </div>
+            `;
+        }
+
+        function renderComponent(component) {
+            switch (component.type) {
+                case 'form':
+                    return renderForm(component);
+                case 'table':
+                    return renderTable(component);
+                case 'dashboard':
+                    return renderDashboard(component);
+                default:
+                    return renderCustomComponent(component);
+            }
+        }
+
+        function renderForm(component) {
+            return `
+                <div class="card">
+                    <h3>${component.title}</h3>
+                    ${component.description ? `<p>${component.description}</p>` : ''}
+                    <form onsubmit="executeAction(event, '${component.actions?.[0]?.toolName || ''}')">
+                        ${component.fields?.map(field => `
+                            <div class="form-group">
+                                <label>${field.label}${field.required ? ' *' : ''}</label>
+                                ${renderField(field)}
+                                ${field.placeholder ? `<small>${field.placeholder}</small>` : ''}
+                            </div>
+                        `).join('') || ''}
+                        <div style="margin-top: 15px;">
+                            ${component.actions?.map(action => `
+                                <button type="${action.type === 'submit' ? 'submit' : 'button'}"
+                                        onclick="${action.type !== 'submit' ? `executeAction(event, '${action.toolName || ''}')` : ''}"
+                                        style="margin-right: 10px;">
+                                    ${action.label}
+                                </button>
+                            `).join('') || ''}
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderField(field) {
+            switch (field.type) {
+                case 'textarea':
+                    return `<textarea name="${field.name}" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}"></textarea>`;
+                case 'number':
+                    return `<input type="number" name="${field.name}" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}">`;
+                case 'select':
+                    return `<select name="${field.name}" ${field.required ? 'required' : ''}>
+                        ${field.options?.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('') || ''}
+                    </select>`;
+                default:
+                    return `<input type="text" name="${field.name}" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}">`;
+            }
+        }
+
+        function renderTable(component) {
+            return `
+                <div class="card">
+                    <h3>${component.title}</h3>
+                    ${component.description ? `<p>${component.description}</p>` : ''}
+                    <div style="margin-bottom: 10px;">
+                        ${component.actions?.map(action => `
+                            <button onclick="executeAction(event, '${action.toolName || ''}')">${action.label}</button>
+                        `).join('') || ''}
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                ${component.fields?.map(field => `<th>${field.label}</th>`).join('') || ''}
+                            </tr>
+                        </thead>
+                        <tbody id="table-${component.title.replace(/\s+/g, '')}">
+                            <tr>
+                                <td colspan="${component.fields?.length || 1}" style="text-align: center; color: #666;">
+                                    Click "Refresh" to load data
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderDashboard(component) {
+            return `
+                <div class="card">
+                    <h3>${component.title}</h3>
+                    <div style="display: grid; grid-template-columns: repeat(${component.columns || 3}, 1fr); gap: 15px;">
+                        ${component.children?.map(child => renderComponent(child)).join('') || ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCustomComponent(component) {
+            return `
+                <div class="card">
+                    <h3>${component.title}</h3>
+                    ${component.description ? `<p>${component.description}</p>` : ''}
+                    ${component.fields ? `
+                        <form onsubmit="executeAction(event, '${component.actions?.[0]?.toolName || ''}')">
+                            ${component.fields.map(field => `
+                                <div class="form-group">
+                                    <label>${field.label}</label>
+                                    ${renderField(field)}
+                                </div>
+                            `).join('')}
+                            ${component.actions?.map(action => `
+                                <button type="${action.type === 'submit' ? 'submit' : 'button'}">${action.label}</button>
+                            `).join('') || ''}
+                        </form>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function executeAction(event, toolName) {
+            event.preventDefault();
+            
+            if (!toolName) {
+                alert('No tool specified for this action');
+                return;
+            }
+
+            const form = event.target.closest('form');
+            const formData = new FormData(form);
+            const args = {};
+            
+            for (const [key, value] of formData.entries()) {
+                if (value !== '') {
+                    args[key] = isNaN(value) ? value : Number(value);
+                }
+            }
+
+            try {
+                const response = await fetch(`${serverUrl}/mcp/v1/tools/call`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: Date.now().toString(),
+                        method: 'tools/call',
+                        params: { name: toolName, arguments: args }
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.error) {
+                    alert(`Error: ${result.error.message}`);
+                } else {
+                    // Display result
+                    const resultText = result.result.content
+                        .map(c => c.text || JSON.stringify(c.data))
+                        .join('\n');
+                    
+                    // Update table if it's a list operation
+                    if (toolName === 'todos.list') {
+                        updateTodoTable(result.result.content[1]?.data || []);
+                    } else {
+                        alert(`Success: ${resultText}`);
+                    }
+                }
+
+            } catch (error) {
+                alert(`Execution failed: ${error.message}`);
+            }
+        }
+
+        function updateTodoTable(todos) {
+            const tableBody = document.getElementById('table-TodoList');
+            if (tableBody) {
+                tableBody.innerHTML = todos.map(todo => `
+                    <tr>
+                        <td>${todo.title}</td>
+                        <td>${todo.description || ''}</td>
+                        <td>${todo.completed ? 'Completed' : 'Pending'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Load server capabilities on page load
+        window.onload = loadServerCapabilities;
+    </script>
+</body>
+</html>

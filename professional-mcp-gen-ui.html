@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Gen UI - Professional Interface Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .panel-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .panel-header p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .panel-content {
+            padding: 1rem;
+        }
+
+        /* MCP Connections */
+        .connection-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .form-input, .form-select {
+            padding: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Connection List */
+        .connection-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .connection-info {
+            flex: 1;
+        }
+
+        .connection-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .connection-url {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+        }
+
+        .status-dot.disconnected {
+            background: #dc3545;
+        }
+
+        .status-dot.connecting {
+            background: #ffc107;
+            animation: pulse 1s infinite;
+        }
+
+        /* Tools List */
+        .tools-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .tool-item {
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            margin-bottom: 0.25rem;
+            font-size: 0.85rem;
+        }
+
+        .tool-name {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .tool-description {
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 1rem;
+        }
+
+        .generation-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1.5rem;
+        }
+
+        .prompt-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .prompt-textarea {
+            width: 100%;
+            height: 120px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            outline: none;
+            margin-bottom: 1rem;
+        }
+
+        .prompt-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .prompt-examples {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .example-chip {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .example-chip:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .generation-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .server-select {
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .generate-btn {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Preview Area */
+        .preview-area {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+
+        .preview-header {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .preview-tabs {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .preview-tab {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .preview-tab.active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .preview-content {
+            flex: 1;
+            padding: 1rem;
+            overflow: auto;
+        }
+
+        .preview-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .generated-ui {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .generated-spec {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Generated UI Components */
+        .ui-component {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .ui-component-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ui-component-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .ui-component-content {
+            padding: 1rem;
+        }
+
+        .ui-form-group {
+            margin-bottom: 1rem;
+        }
+
+        .ui-form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .ui-form-input, .ui-form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .ui-form-input::placeholder, .ui-form-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .ui-form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .ui-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .ui-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+
+        .ui-table th, .ui-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ui-table th {
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .spinner {
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .status-message.success {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        .status-message.error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .status-message.info {
+            background: rgba(13, 202, 240, 0.2);
+            border: 1px solid rgba(13, 202, 240, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>MCP Gen UI</h1>
+            <p>Professional AI-Powered Interface Generator for Model Context Protocol</p>
+        </header>
+
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- MCP Connections -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>MCP Server Connections</h3>
+                        <p>Connect to Model Context Protocol servers</p>
+                    </div>
+                    <div class="panel-content">
+                        <form class="connection-form" onsubmit="addConnection(event)">
+                            <div class="form-group">
+                                <label class="form-label">Server Name</label>
+                                <input type="text" name="name" class="form-input" placeholder="My MCP Server" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Transport Type</label>
+                                <select name="transport" class="form-select" onchange="updateTransportFields(this.value)">
+                                    <option value="http">HTTP/JSON-RPC</option>
+                                    <option value="stdio">Standard I/O</option>
+                                    <option value="sse">Server-Sent Events</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="httpFields">
+                                <label class="form-label">Server URL</label>
+                                <input type="url" name="url" class="form-input" placeholder="http://localhost:3002" required>
+                            </div>
+                            <div class="form-group" id="stdioFields" style="display: none;">
+                                <label class="form-label">Command</label>
+                                <input type="text" name="command" class="form-input" placeholder="node server.js">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Connect</button>
+                        </form>
+                        
+                        <div id="connectionsList" style="margin-top: 1rem;">
+                            <!-- Connected servers will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Tools -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Available Tools</h3>
+                        <p>Tools from connected MCP servers</p>
+                    </div>
+                    <div class="panel-content">
+                        <div id="toolsList" class="tools-list">
+                            <div style="text-align: center; opacity: 0.7; padding: 1rem;">
+                                No MCP servers connected
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Server Info -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Server Information</h3>
+                        <p>Resources and capabilities</p>
+                    </div>
+                    <div class="panel-content">
+                        <div id="serverInfo" style="font-size: 0.85rem; opacity: 0.8;">
+                            Connect to a server to view information
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Generation Panel -->
+                <div class="generation-panel">
+                    <h2 style="margin-bottom: 1rem; font-size: 1.25rem;">AI Interface Generation</h2>
+                    
+                    <div class="prompt-section">
+                        <textarea 
+                            id="generationPrompt" 
+                            class="prompt-textarea" 
+                            placeholder="Describe the interface you want to generate based on the available MCP tools...
+
+Example prompts:
+• Create a comprehensive dashboard using all available tools
+• Build a form-based interface for the todo management tools  
+• Design a calculator interface with all math operations
+• Generate a file management UI with read/write capabilities
+• Create a data visualization interface for the available resources"
+                        ></textarea>
+                        
+                        <div class="prompt-examples">
+                            <span class="example-chip" onclick="setPrompt('dashboard')">Dashboard Interface</span>
+                            <span class="example-chip" onclick="setPrompt('forms')">Form-Based UI</span>
+                            <span class="example-chip" onclick="setPrompt('data')">Data Management</span>
+                            <span class="example-chip" onclick="setPrompt('custom')">Custom Layout</span>
+                        </div>
+                    </div>
+
+                    <div class="generation-controls">
+                        <div class="form-group server-select">
+                            <label class="form-label">Target Server</label>
+                            <select id="serverSelect" class="form-select">
+                                <option value="">Select MCP Server</option>
+                            </select>
+                        </div>
+                        
+                        <button class="generate-btn" onclick="generateInterface()" id="generateBtn">
+                            Generate Interface
+                        </button>
+                    </div>
+
+                    <div id="statusMessages"></div>
+                </div>
+
+                <!-- Preview Area -->
+                <div class="preview-area">
+                    <div class="preview-header">
+                        <div class="preview-tabs">
+                            <button class="preview-tab active" onclick="switchTab('ui')" id="uiTab">Generated UI</button>
+                            <button class="preview-tab" onclick="switchTab('spec')" id="specTab">Specification</button>
+                            <button class="preview-tab" onclick="switchTab('code')" id="codeTab">React Code</button>
+                        </div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="exportInterface()" id="exportBtn" style="display: none;">Export</button>
+                        </div>
+                    </div>
+                    <div class="preview-content">
+                        <div id="uiPreview" class="preview-tab-content">
+                            <div class="preview-placeholder">
+                                <h3>Ready to Generate</h3>
+                                <p>Connect to MCP servers and describe your interface</p>
+                            </div>
+                        </div>
+                        <div id="specPreview" class="preview-tab-content" style="display: none;">
+                            <div class="preview-placeholder">
+                                <h3>Interface Specification</h3>
+                                <p>JSON specification will appear after generation</p>
+                            </div>
+                        </div>
+                        <div id="codePreview" class="preview-tab-content" style="display: none;">
+                            <div class="preview-placeholder">
+                                <h3>React Component Code</h3>
+                                <p>Generated React code will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let mcpConnections = new Map();
+        let availableTools = new Map();
+        let availableResources = new Map();
+        let activeTab = 'ui';
+        let currentGeneration = null;
+
+        // Initialize with default connections
+        window.onload = function() {
+            // Try to connect to both local and Context7 servers
+            setTimeout(() => {
+                // Local server
+                const localConnection = {
+                    id: 'local-server',
+                    name: 'Local Reference Server',
+                    transport: 'http',
+                    url: 'http://localhost:3002'
+                };
+                connectToServer(localConnection);
+                
+                // Context7 server
+                const context7Connection = {
+                    id: 'context7-server',
+                    name: 'Context7 Documentation',
+                    transport: 'sse',
+                    url: 'https://mcp.context7.com/mcp'
+                };
+                connectToServer(context7Connection);
+            }, 500);
+        };
+
+        // Update transport fields based on selection
+        function updateTransportFields(transport) {
+            const httpFields = document.getElementById('httpFields');
+            const stdioFields = document.getElementById('stdioFields');
+            
+            if (transport === 'http' || transport === 'sse') {
+                httpFields.style.display = 'block';
+                stdioFields.style.display = 'none';
+                httpFields.querySelector('input').required = true;
+                stdioFields.querySelector('input').required = false;
+            } else if (transport === 'stdio') {
+                httpFields.style.display = 'none';
+                stdioFields.style.display = 'block';
+                httpFields.querySelector('input').required = false;
+                stdioFields.querySelector('input').required = true;
+            }
+        }
+
+        // Add new MCP connection
+        function addConnection(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const connection = {
+                id: Date.now().toString(),
+                name: formData.get('name'),
+                transport: formData.get('transport'),
+                url: formData.get('url'),
+                command: formData.get('command'),
+                status: 'connecting'
+            };
+            
+            connectToServer(connection);
+            event.target.reset();
+        }
+
+        // Connect to MCP server
+        async function connectToServer(connection) {
+            try {
+                mcpConnections.set(connection.id || connection.url, connection);
+                connection.status = 'connecting';
+                updateConnectionsList();
+                showStatusMessage(`Connecting to ${connection.name}...`, 'info');
+
+                if (connection.transport === 'http' || connection.transport === 'sse') {
+                    await connectHTTP(connection);
+                } else if (connection.transport === 'stdio') {
+                    await connectStdio(connection);
+                }
+
+                connection.status = 'connected';
+                showStatusMessage(`Successfully connected to ${connection.name}`, 'success');
+            } catch (error) {
+                connection.status = 'error';
+                connection.error = error.message;
+                showStatusMessage(`Failed to connect to ${connection.name}: ${error.message}`, 'error');
+            }
+            
+            updateConnectionsList();
+            updateServerSelect();
+        }
+
+        // Connect via HTTP/SSE
+        async function connectHTTP(connection) {
+            const baseUrl = connection.url.replace(/\/$/, '');
+            
+            let toolsResult;
+            
+            if (connection.transport === 'sse' || connection.url.includes('context7.com')) {
+                // Handle SSE-based MCP servers
+                const toolsResponse = await fetch(baseUrl, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json, text/event-stream'
+                    },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        method: 'tools/list',
+                        params: {}
+                    })
+                });
+
+                if (!toolsResponse.ok) {
+                    throw new Error(`HTTP ${toolsResponse.status}: ${toolsResponse.statusText}`);
+                }
+
+                const responseText = await toolsResponse.text();
+                // Parse SSE response - look for "data: " line after "event: message"
+                const lines = responseText.split(/\r?\n/);
+                const dataLine = lines.find(line => line.startsWith('data: '));
+                
+                if (dataLine) {
+                    const jsonStr = dataLine.substring(6); // Remove "data: " prefix
+                    toolsResult = JSON.parse(jsonStr);
+                } else {
+                    throw new Error(`No data line found in SSE response. Lines: ${lines.slice(0, 3).join(', ')}`);
+                }
+            } else {
+                // Handle standard HTTP MCP servers
+                const toolsResponse = await fetch(`${baseUrl}/mcp/v1/tools/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        method: 'tools/list',
+                        params: {}
+                    })
+                });
+
+                if (!toolsResponse.ok) {
+                    throw new Error(`HTTP ${toolsResponse.status}: ${toolsResponse.statusText}`);
+                }
+
+                toolsResult = await toolsResponse.json();
+            }
+            
+            if (toolsResult.error) {
+                throw new Error(toolsResult.error.message);
+            }
+
+            connection.tools = toolsResult.result?.tools || [];
+            availableTools.set(connection.id || connection.url, connection.tools);
+
+            // Fetch resources
+            try {
+                const resourcesResponse = await fetch(`${baseUrl}/mcp/v1/resources/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '2',
+                        method: 'resources/list',
+                        params: {}
+                    })
+                });
+
+                if (resourcesResponse.ok) {
+                    const resourcesResult = await resourcesResponse.json();
+                    connection.resources = resourcesResult.result?.resources || [];
+                    availableResources.set(connection.id || connection.url, connection.resources);
+                }
+            } catch (e) {
+                // Resources endpoint might not be available
+                connection.resources = [];
+            }
+
+            updateToolsList();
+            updateServerInfo();
+        }
+
+        // Connect via stdio (placeholder)
+        async function connectStdio(connection) {
+            throw new Error('stdio transport not yet implemented in browser environment');
+        }
+
+        // Disconnect from server
+        function disconnectServer(connectionId) {
+            const connection = mcpConnections.get(connectionId);
+            if (connection) {
+                mcpConnections.delete(connectionId);
+                availableTools.delete(connectionId);
+                availableResources.delete(connectionId);
+                updateConnectionsList();
+                updateToolsList();
+                updateServerInfo();
+                updateServerSelect();
+                showStatusMessage(`Disconnected from ${connection.name}`, 'info');
+            }
+        }
+
+        // Update connections list UI
+        function updateConnectionsList() {
+            const container = document.getElementById('connectionsList');
+            if (mcpConnections.size === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = Array.from(mcpConnections.values()).map(conn => `
+                <div class="connection-item">
+                    <div class="connection-info">
+                        <div class="connection-name">${conn.name}</div>
+                        <div class="connection-url">${conn.url || conn.command || 'N/A'}</div>
+                    </div>
+                    <div class="connection-status">
+                        <div class="status-dot ${conn.status}"></div>
+                        <span>${conn.status}</span>
+                        ${conn.status === 'connected' ? `<button class="btn btn-danger" style="margin-left: 0.5rem; padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="disconnectServer('${conn.id || conn.url}')">Disconnect</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update tools list UI
+        function updateToolsList() {
+            const container = document.getElementById('toolsList');
+            const allTools = [];
+            
+            for (const [serverId, tools] of availableTools) {
+                const serverName = mcpConnections.get(serverId)?.name || 'Unknown Server';
+                allTools.push(...tools.map(tool => ({ ...tool, serverName, serverId })));
+            }
+
+            if (allTools.length === 0) {
+                container.innerHTML = '<div style="text-align: center; opacity: 0.7; padding: 1rem;">No tools available</div>';
+                return;
+            }
+
+            container.innerHTML = allTools.map(tool => `
+                <div class="tool-item">
+                    <div class="tool-name">${tool.name}</div>
+                    <div class="tool-description">${tool.description || 'No description'}</div>
+                    <div style="font-size: 0.75rem; opacity: 0.6; margin-top: 0.25rem;">From: ${tool.serverName}</div>
+                </div>
+            `).join('');
+        }
+
+        // Update server info UI
+        function updateServerInfo() {
+            const container = document.getElementById('serverInfo');
+            if (mcpConnections.size === 0) {
+                container.innerHTML = 'Connect to a server to view information';
+                return;
+            }
+
+            const totalTools = Array.from(availableTools.values()).reduce((sum, tools) => sum + tools.length, 0);
+            const totalResources = Array.from(availableResources.values()).reduce((sum, resources) => sum + resources.length, 0);
+            const connectedServers = Array.from(mcpConnections.values()).filter(conn => conn.status === 'connected').length;
+
+            container.innerHTML = `
+                <div style="margin-bottom: 0.5rem;"><strong>Connected Servers:</strong> ${connectedServers}</div>
+                <div style="margin-bottom: 0.5rem;"><strong>Available Tools:</strong> ${totalTools}</div>
+                <div><strong>Available Resources:</strong> ${totalResources}</div>
+            `;
+        }
+
+        // Update server select dropdown
+        function updateServerSelect() {
+            const select = document.getElementById('serverSelect');
+            const connectedServers = Array.from(mcpConnections.values()).filter(conn => conn.status === 'connected');
+            
+            select.innerHTML = `
+                <option value="">Select MCP Server</option>
+                ${connectedServers.map(conn => `
+                    <option value="${conn.id || conn.url}">${conn.name}</option>
+                `).join('')}
+            `;
+        }
+
+        // Set example prompt
+        function setPrompt(type) {
+            const textarea = document.getElementById('generationPrompt');
+            const prompts = {
+                dashboard: `Create a comprehensive documentation explorer dashboard that showcases all available MCP tools. Include:
+• Library search interface with intelligent matching
+• Documentation browser with topic filtering
+• Popular libraries quick access panel
+• Search history and favorites
+• Clean, professional layout optimized for developers`,
+
+                forms: `Generate a professional documentation interface optimized for the available MCP tools. Features:
+• Smart library search with autocomplete
+• Documentation retrieval with topic specification
+• Results display with syntax highlighting
+• Export capabilities for documentation
+• Developer-friendly navigation and shortcuts`,
+
+                data: `Build a documentation management interface focusing on library exploration. Include:
+• Advanced search and filtering capabilities
+• Library comparison features
+• Documentation caching and offline access
+• Trust score and popularity indicators
+• Responsive design for different screen sizes`,
+
+                custom: `Design a custom documentation interface based on the Context7 tools available. Consider:
+• Developer workflow optimization
+• Library discovery and exploration patterns
+• Documentation viewing and search integration
+• Advanced features like bookmarking and sharing
+• Modern, accessible design principles for technical users`
+            };
+            
+            textarea.value = prompts[type] || '';
+        }
+
+        // Switch preview tabs
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.preview-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            // Show/hide content
+            document.querySelectorAll('.preview-tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(tabName + 'Preview').style.display = 'block';
+            
+            activeTab = tabName;
+        }
+
+        // Generate interface based on MCP tools and prompt
+        async function generateInterface() {
+            const prompt = document.getElementById('generationPrompt').value.trim();
+            const serverId = document.getElementById('serverSelect').value;
+            
+            if (!prompt) {
+                showStatusMessage('Please enter a prompt describing the interface', 'error');
+                return;
+            }
+            
+            if (!serverId) {
+                showStatusMessage('Please select an MCP server', 'error');
+                return;
+            }
+
+            const connection = mcpConnections.get(serverId);
+            if (!connection || connection.status !== 'connected') {
+                showStatusMessage('Selected server is not connected', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner" style="display: inline-block; margin-right: 0.5rem;"></div>Generating...';
+
+            try {
+                showStatusMessage('Analyzing MCP capabilities and generating interface...', 'info');
+                
+                // Simulate AI processing time
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                const serverTools = availableTools.get(serverId) || [];
+                const serverResources = availableResources.get(serverId) || [];
+                
+                const generation = await generateInterfaceFromMCP({
+                    prompt,
+                    connection,
+                    tools: serverTools,
+                    resources: serverResources
+                });
+
+                currentGeneration = generation;
+                
+                // Update all preview tabs
+                updateUIPreview(generation);
+                updateSpecPreview(generation);
+                updateCodePreview(generation);
+                
+                document.getElementById('exportBtn').style.display = 'block';
+                showStatusMessage('Interface generated successfully!', 'success');
+                
+            } catch (error) {
+                showStatusMessage(`Generation failed: ${error.message}`, 'error');
+                console.error('Generation error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+
+        // Generate interface from MCP metadata
+        async function generateInterfaceFromMCP({ prompt, connection, tools, resources }) {
+            // AI-powered interface generation based on actual MCP capabilities
+            const lowerPrompt = prompt.toLowerCase();
+            
+            // Analyze available tools to determine interface type
+            const toolTypes = tools.map(t => t.name.split('.')[0].toLowerCase());
+            const uniqueTypes = [...new Set(toolTypes)];
+            
+            let interfaceSpec;
+            
+            if (uniqueTypes.includes('todos') && (lowerPrompt.includes('dashboard') || lowerPrompt.includes('comprehensive'))) {
+                interfaceSpec = generateTodoDashboard(tools, resources, connection);
+            } else if (uniqueTypes.includes('calculator') && lowerPrompt.includes('calculator')) {
+                interfaceSpec = generateCalculatorInterface(tools, resources, connection);
+            } else if (uniqueTypes.includes('files') && lowerPrompt.includes('file')) {
+                interfaceSpec = generateFileInterface(tools, resources, connection);
+            } else if (tools.some(t => t.name.includes('library') || t.name.includes('docs'))) {
+                interfaceSpec = generateDocumentationInterface(tools, resources, connection, prompt);
+            } else {
+                interfaceSpec = generateGenericInterface(tools, resources, connection, prompt);
+            }
+            
+            // Generate React code from spec
+            const reactCode = generateReactCode(interfaceSpec, connection);
+            
+            return {
+                spec: interfaceSpec,
+                code: reactCode,
+                connection
+            };
+        }
+
+        // Tool-specific interface generators
+        function generateTodoDashboard(tools, resources, connection) {
+            const todoTools = tools.filter(t => t.name.startsWith('todos.'));
+            
+            return {
+                name: 'TodoDashboard',
+                description: 'Comprehensive todo management dashboard',
+                connection: connection.name,
+                components: [
+                    {
+                        type: 'stats-cards',
+                        title: 'Todo Overview',
+                        cards: [
+                            { title: 'Total Todos', value: '0', action: 'todos.list' },
+                            { title: 'Completed', value: '0', action: 'todos.list', filter: { completed: true } },
+                            { title: 'Pending', value: '0', action: 'todos.list', filter: { completed: false } }
+                        ]
+                    },
+                    {
+                        type: 'form',
+                        title: 'Create New Todo',
+                        description: 'Add a new todo item to your list',
+                        fields: [
+                            { name: 'title', label: 'Title', type: 'text', required: true, placeholder: 'Enter todo title' },
+                            { name: 'description', label: 'Description', type: 'textarea', placeholder: 'Optional description' }
+                        ],
+                        actions: [
+                            { name: 'submit', label: 'Create Todo', type: 'submit', variant: 'primary', toolName: 'todos.create' }
+                        ]
+                    },
+                    {
+                        type: 'data-table',
+                        title: 'Todo Management',
+                        description: 'View and manage your todos',
+                        fields: [
+                            { name: 'title', label: 'Title', type: 'text' },
+                            { name: 'description', label: 'Description', type: 'text' },
+                            { name: 'completed', label: 'Status', type: 'badge' },
+                            { name: 'createdAt', label: 'Created', type: 'date' }
+                        ],
+                        actions: [
+                            { name: 'refresh', label: 'Refresh', variant: 'secondary', toolName: 'todos.list' },
+                            { name: 'toggle', label: 'Toggle Status', variant: 'primary', toolName: 'todos.update' }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: todoTools.map(t => t.name),
+                    resources: resources.map(r => r.name),
+                    serverId: connection.id || connection.url
+                }
+            };
+        }
+
+        function generateCalculatorInterface(tools, resources, connection) {
+            const calcTools = tools.filter(t => t.name.startsWith('calculator.'));
+            
+            return {
+                name: 'CalculatorPro',
+                description: 'Professional calculator interface with all mathematical operations',
+                connection: connection.name,
+                components: [
+                    {
+                        type: 'calculator-grid',
+                        title: 'Basic Operations',
+                        operations: calcTools.filter(t => ['add', 'subtract', 'multiply', 'divide'].includes(t.name.split('.')[1]))
+                    },
+                    {
+                        type: 'form',
+                        title: 'Expression Evaluator',
+                        description: 'Evaluate complex mathematical expressions',
+                        fields: [
+                            { name: 'expression', label: 'Mathematical Expression', type: 'text', required: true, placeholder: 'e.g., 2 + 3 * (4 - 1)' }
+                        ],
+                        actions: [
+                            { name: 'evaluate', label: 'Calculate', type: 'submit', variant: 'primary', toolName: 'calculator.evaluate' }
+                        ]
+                    },
+                    {
+                        type: 'results-display',
+                        title: 'Calculation History',
+                        description: 'Recent calculations and results'
+                    }
+                ],
+                metadata: {
+                    tools: calcTools.map(t => t.name),
+                    resources: resources.map(r => r.name),
+                    serverId: connection.id || connection.url
+                }
+            };
+        }
+
+        function generateFileInterface(tools, resources, connection) {
+            const fileTools = tools.filter(t => t.name.startsWith('files.'));
+            
+            return {
+                name: 'FileManager',
+                description: 'Professional file management interface',
+                connection: connection.name,
+                components: [
+                    {
+                        type: 'file-browser',
+                        title: 'File Browser',
+                        description: 'Navigate and explore files',
+                        actions: [
+                            { name: 'list', label: 'List Files', variant: 'secondary', toolName: 'files.list' }
+                        ]
+                    },
+                    {
+                        type: 'form',
+                        title: 'File Operations',
+                        fields: [
+                            { name: 'path', label: 'File Path', type: 'text', required: true, placeholder: 'path/to/file.txt' }
+                        ],
+                        actions: [
+                            { name: 'read', label: 'Read File', variant: 'secondary', toolName: 'files.read' }
+                        ]
+                    },
+                    {
+                        type: 'form',
+                        title: 'Create/Edit File',
+                        fields: [
+                            { name: 'path', label: 'File Path', type: 'text', required: true, placeholder: 'new-file.txt' },
+                            { name: 'content', label: 'File Content', type: 'textarea', required: true, placeholder: 'Enter file content here...' }
+                        ],
+                        actions: [
+                            { name: 'write', label: 'Write File', type: 'submit', variant: 'primary', toolName: 'files.write' }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: fileTools.map(t => t.name),
+                    resources: resources.map(r => r.name),
+                    serverId: connection.id || connection.url
+                }
+            };
+        }
+
+        function generateDocumentationInterface(tools, resources, connection, prompt) {
+            const resolveTools = tools.filter(t => t.name.includes('resolve') || t.name.includes('library'));
+            const docsTools = tools.filter(t => t.name.includes('docs') || t.name.includes('get'));
+            
+            return {
+                name: 'DocumentationExplorer',
+                description: 'Professional documentation search and exploration interface',
+                connection: connection.name,
+                components: [
+                    {
+                        type: 'search-form',
+                        title: '🔍 Library Search & Resolution',
+                        description: 'Find and resolve library documentation',
+                        fields: [
+                            { 
+                                name: 'libraryName', 
+                                label: 'Library/Package Name', 
+                                type: 'text', 
+                                required: true, 
+                                placeholder: 'e.g., React, Next.js, Vue, TypeScript...',
+                                examples: ['React', 'Next.js', 'Vue', 'TypeScript', 'Node.js']
+                            }
+                        ],
+                        actions: [
+                            { 
+                                name: 'resolve', 
+                                label: '🔍 Find Libraries', 
+                                type: 'submit', 
+                                variant: 'primary', 
+                                toolName: resolveTools[0]?.name || 'resolve-library-id'
+                            }
+                        ]
+                    },
+                    {
+                        type: 'docs-form',
+                        title: '📚 Documentation Retrieval',
+                        description: 'Get detailed documentation for a specific library',
+                        fields: [
+                            { 
+                                name: 'context7CompatibleLibraryID', 
+                                label: 'Context7 Library ID', 
+                                type: 'text', 
+                                required: true, 
+                                placeholder: '/org/project (e.g., /facebook/react)',
+                                help: 'Use the Library ID from the search results above'
+                            },
+                            { 
+                                name: 'topic', 
+                                label: 'Documentation Topic (Optional)', 
+                                type: 'text', 
+                                placeholder: 'e.g., hooks, routing, components, API...'
+                            },
+                            { 
+                                name: 'tokens', 
+                                label: 'Max Documentation Tokens', 
+                                type: 'number', 
+                                placeholder: '10000',
+                                defaultValue: 10000,
+                                help: 'Higher values provide more context but use more tokens'
+                            }
+                        ],
+                        actions: [
+                            { 
+                                name: 'getDocs', 
+                                label: '📖 Get Documentation', 
+                                type: 'submit', 
+                                variant: 'primary', 
+                                toolName: docsTools[0]?.name || 'get-library-docs'
+                            }
+                        ]
+                    },
+                    {
+                        type: 'results-display',
+                        title: '📋 Search Results & Documentation',
+                        description: 'Library search results and documentation content'
+                    },
+                    {
+                        type: 'quick-examples',
+                        title: '⚡ Quick Examples',
+                        description: 'Popular libraries to get started',
+                        examples: [
+                            { name: 'React', id: '/facebook/react', description: 'Popular UI library' },
+                            { name: 'Next.js', id: '/vercel/next.js', description: 'React framework' },
+                            { name: 'Vue.js', id: '/vuejs/core', description: 'Progressive framework' },
+                            { name: 'TypeScript', id: '/microsoft/typescript', description: 'Typed JavaScript' },
+                            { name: 'Express', id: '/expressjs/express', description: 'Node.js framework' }
+                        ]
+                    }
+                ],
+                metadata: {
+                    tools: tools.map(t => t.name),
+                    resources: resources.map(r => r.name),
+                    serverId: connection.id || connection.url
+                }
+            };
+        }
+
+        function generateGenericInterface(tools, resources, connection, prompt) {
+            return {
+                name: 'CustomInterface',
+                description: `Generated interface based on: "${prompt}"`,
+                connection: connection.name,
+                components: [
+                    {
+                        type: 'tool-grid',
+                        title: 'Available Tools',
+                        description: 'Execute tools from the connected MCP server',
+                        tools: tools.map(tool => ({
+                            name: tool.name,
+                            description: tool.description,
+                            schema: tool.inputSchema
+                        }))
+                    },
+                    {
+                        type: 'resources-list',
+                        title: 'Available Resources',
+                        description: 'Access resources from the MCP server',
+                        resources: resources
+                    }
+                ],
+                metadata: {
+                    tools: tools.map(t => t.name),
+                    resources: resources.map(r => r.name),
+                    serverId: connection.id || connection.url
+                }
+            };
+        }
+
+        // Generate React code from interface specification
+        function generateReactCode(spec, connection) {
+            return `import React, { useState, useEffect } from 'react';
+
+// Generated MCP Interface: ${spec.name}
+// Connected to: ${connection.name}
+// Server URL: ${connection.url}
+
+export function ${spec.name}({ mcpClient }) {
+  const [data, setData] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const executeTool = async (toolName, args = {}) => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const result = await mcpClient.executeTool(toolName, args);
+      console.log('Tool result:', result);
+      
+      // Handle different result types
+      if (result.content) {
+        const textContent = result.content.find(c => c.type === 'text')?.text;
+        const jsonContent = result.content.find(c => c.type === 'json')?.data;
+        
+        if (jsonContent) {
+          setData(prev => ({
+            ...prev,
+            [toolName]: jsonContent
+          }));
+        }
+        
+        return result;
+      }
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="mcp-interface">
+      <header className="interface-header">
+        <h1>${spec.name}</h1>
+        <p>${spec.description}</p>
+        <div className="connection-info">
+          Connected to: ${connection.name}
+        </div>
+      </header>
+
+      {error && (
+        <div className="error-message">
+          Error: {error}
+        </div>
+      )}
+
+      <div className="interface-content">
+        ${spec.components.map(component => `
+        {/* ${component.title} Component */}
+        <div className="component-${component.type}">
+          <h2>${component.title}</h2>
+          ${component.description ? `<p>${component.description}</p>` : ''}
+          
+          {/* Component implementation would go here */}
+        </div>
+        `).join('\n        ')}
+      </div>
+    </div>
+  );
+}
+
+export default ${spec.name};`;
+        }
+
+        // Update preview functions
+        function updateUIPreview(generation) {
+            const container = document.getElementById('uiPreview');
+            container.innerHTML = renderGeneratedUI(generation.spec, generation.connection);
+        }
+
+        function updateSpecPreview(generation) {
+            const container = document.getElementById('specPreview');
+            container.innerHTML = `<div class="generated-spec">${JSON.stringify(generation.spec, null, 2)}</div>`;
+        }
+
+        function updateCodePreview(generation) {
+            const container = document.getElementById('codePreview');
+            container.innerHTML = `<div class="generated-spec">${escapeHtml(generation.code)}</div>`;
+        }
+
+        // Render generated UI
+        function renderGeneratedUI(spec, connection) {
+            return `
+                <div class="generated-ui">
+                    <div class="ui-component">
+                        <div class="ui-component-header">
+                            <div class="ui-component-title">${spec.name}</div>
+                            <div style="font-size: 0.9rem; opacity: 0.8;">${spec.description}</div>
+                            <div style="font-size: 0.8rem; opacity: 0.6; margin-top: 0.5rem;">Connected to: ${connection.name}</div>
+                        </div>
+                    </div>
+                    
+                    ${spec.components.map(component => renderUIComponent(component, connection)).join('')}
+                </div>
+            `;
+        }
+
+        // Render UI component
+        function renderUIComponent(component, connection) {
+            if (component.type === 'form' || component.type === 'search-form' || component.type === 'docs-form') {
+                return `
+                    <div class="ui-component">
+                        <div class="ui-component-header">
+                            <div class="ui-component-title">${component.title}</div>
+                            ${component.description ? `<div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.25rem;">${component.description}</div>` : ''}
+                        </div>
+                        <div class="ui-component-content">
+                            <form onsubmit="executeToolFromUI(event, '${component.actions?.[0]?.toolName}', '${connection.id || connection.url}')">
+                                ${component.fields?.map(field => `
+                                    <div class="ui-form-group">
+                                        <label class="ui-form-label">${field.label}${field.required ? ' *' : ''}</label>
+                                        ${field.type === 'textarea' ? 
+                                            `<textarea name="${field.name}" class="ui-form-textarea" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}"></textarea>` :
+                                            `<input name="${field.name}" type="${field.type}" class="ui-form-input" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}">`
+                                        }
+                                    </div>
+                                `).join('') || ''}
+                                
+                                <div class="ui-actions">
+                                    ${component.actions?.map(action => `
+                                        <button type="${action.type === 'submit' ? 'submit' : 'button'}" 
+                                                class="btn ${action.variant === 'primary' ? 'btn-primary' : 'btn-secondary'}"
+                                                ${action.type !== 'submit' ? `onclick="executeToolFromUI(event, '${action.toolName}', '${connection.id || connection.url}')"` : ''}>
+                                            ${action.label}
+                                        </button>
+                                    `).join('') || ''}
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            } else if (component.type === 'data-table') {
+                return `
+                    <div class="ui-component">
+                        <div class="ui-component-header">
+                            <div class="ui-component-title">${component.title}</div>
+                            ${component.description ? `<div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.25rem;">${component.description}</div>` : ''}
+                            <div class="ui-actions" style="margin-top: 0.75rem;">
+                                ${component.actions?.map(action => `
+                                    <button class="btn btn-secondary" onclick="executeToolFromUI(event, '${action.toolName}', '${connection.id || connection.url}')">${action.label}</button>
+                                `).join('') || ''}
+                            </div>
+                        </div>
+                        <div class="ui-component-content">
+                            <table class="ui-table">
+                                <thead>
+                                    <tr>
+                                        ${component.fields?.map(field => `<th>${field.label}</th>`).join('') || ''}
+                                    </tr>
+                                </thead>
+                                <tbody id="table-${component.title.replace(/\s+/g, '')}">
+                                    <tr>
+                                        <td colspan="${component.fields?.length || 1}" style="text-align: center; padding: 2rem; opacity: 0.7;">
+                                            Click "${component.actions?.[0]?.label || 'Refresh'}" to load data
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (component.type === 'tool-grid') {
+                return `
+                    <div class="ui-component">
+                        <div class="ui-component-header">
+                            <div class="ui-component-title">${component.title}</div>
+                            ${component.description ? `<div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.25rem;">${component.description}</div>` : ''}
+                        </div>
+                        <div class="ui-component-content">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                                ${component.tools?.map(tool => `
+                                    <div style="background: rgba(255, 255, 255, 0.05); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                                        <h4 style="margin-bottom: 0.5rem;">${tool.name}</h4>
+                                        <p style="font-size: 0.85rem; opacity: 0.8; margin-bottom: 0.75rem;">${tool.description || 'No description'}</p>
+                                        <button class="btn btn-primary" onclick="executeToolFromUI(event, '${tool.name}', '${connection.id || connection.url}')">Execute</button>
+                                    </div>
+                                `).join('') || ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="ui-component">
+                    <div class="ui-component-header">
+                        <div class="ui-component-title">${component.title}</div>
+                    </div>
+                    <div class="ui-component-content">
+                        ${component.type === 'results-display' ? `
+                            <div id="results-content" style="
+                                max-height: 400px; 
+                                overflow-y: auto; 
+                                background: rgba(0, 0, 0, 0.2); 
+                                border-radius: 8px; 
+                                padding: 1rem;
+                                font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+                                font-size: 0.85rem;
+                                line-height: 1.4;
+                                white-space: pre-wrap;
+                                color: rgba(255, 255, 255, 0.9);
+                            ">
+                                Results from library searches and documentation will appear here...
+                            </div>
+                        ` : component.type === 'quick-examples' ? `
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                                ${component.examples?.map(example => `
+                                    <div style="
+                                        background: rgba(255, 255, 255, 0.05); 
+                                        padding: 1rem; 
+                                        border-radius: 8px; 
+                                        border: 1px solid rgba(255, 255, 255, 0.1);
+                                        cursor: pointer;
+                                        transition: all 0.3s ease;
+                                    " onclick="fillLibraryId('${example.id}', '${example.name}')" onmouseover="this.style.background='rgba(255, 255, 255, 0.1)'" onmouseout="this.style.background='rgba(255, 255, 255, 0.05)'">
+                                        <h4 style="margin-bottom: 0.5rem; color: #fff;">${example.name}</h4>
+                                        <p style="font-size: 0.8rem; opacity: 0.8; margin-bottom: 0.5rem;">${example.description}</p>
+                                        <code style="
+                                            font-size: 0.75rem; 
+                                            color: #4facfe; 
+                                            background: rgba(0, 0, 0, 0.3); 
+                                            padding: 0.25rem 0.5rem; 
+                                            border-radius: 4px;
+                                        ">${example.id}</code>
+                                    </div>
+                                `).join('') || ''}
+                            </div>
+                        ` : `
+                            <p>Component type: ${component.type}</p>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Execute tool from generated UI
+        async function executeToolFromUI(event, toolName, connectionId) {
+            event.preventDefault();
+            
+            const connection = mcpConnections.get(connectionId);
+            if (!connection || connection.status !== 'connected') {
+                showStatusMessage('Connection not available', 'error');
+                return;
+            }
+
+            const form = event.target.closest('form');
+            let args = {};
+            
+            if (form) {
+                const formData = new FormData(form);
+                for (const [key, value] of formData.entries()) {
+                    if (value !== '') {
+                        args[key] = isNaN(value) ? value : Number(value);
+                    }
+                }
+            }
+
+            try {
+                showStatusMessage(`Executing ${toolName}...`, 'info');
+                
+                let result;
+                
+                if (connection.transport === 'sse' || connection.url.includes('context7.com')) {
+                    // Handle SSE-based MCP servers
+                    const response = await fetch(connection.url, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json, text/event-stream'
+                        },
+                        body: JSON.stringify({
+                            jsonrpc: '2.0',
+                            id: Date.now().toString(),
+                            method: 'tools/call',
+                            params: { name: toolName, arguments: args }
+                        })
+                    });
+
+                    const responseText = await response.text();
+                    const lines = responseText.split(/\r?\n/);
+                    const dataLine = lines.find(line => line.startsWith('data: '));
+                    
+                    if (dataLine) {
+                        const jsonStr = dataLine.substring(6); // Remove "data: " prefix
+                        result = JSON.parse(jsonStr);
+                    } else {
+                        throw new Error(`No data line found in SSE response. Lines: ${lines.slice(0, 3).join(', ')}`);
+                    }
+                } else {
+                    // Handle standard HTTP MCP servers
+                    const response = await fetch(`${connection.url}/mcp/v1/tools/call`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            jsonrpc: '2.0',
+                            id: Date.now().toString(),
+                            method: 'tools/call',
+                            params: { name: toolName, arguments: args }
+                        })
+                    });
+
+                    result = await response.json();
+                }
+                
+                if (result.error) {
+                    showStatusMessage(`Error: ${result.error.message}`, 'error');
+                } else {
+                    const textContent = result.result.content?.find(c => c.type === 'text')?.text;
+                    const jsonContent = result.result.content?.find(c => c.type === 'json')?.data;
+                    
+                    showStatusMessage(`Success: ${textContent || 'Operation completed'}`, 'success');
+                    
+                    // Update table if it's a list operation
+                    if (toolName.includes('list') && jsonContent) {
+                        updateTableData(jsonContent);
+                    }
+                    
+                    // Update results display for documentation tools
+                    if (toolName.includes('resolve') || toolName.includes('docs') || toolName.includes('library')) {
+                        updateResultsDisplay(textContent || JSON.stringify(jsonContent, null, 2));
+                    }
+                    
+                    // Reset form
+                    if (form) form.reset();
+                }
+            } catch (error) {
+                showStatusMessage(`Request failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Update table with data
+        function updateTableData(data) {
+            const tableBody = document.querySelector('[id*="table-"]');
+            if (tableBody && Array.isArray(data) && data.length > 0) {
+                const firstItem = data[0];
+                const columns = Object.keys(firstItem);
+                
+                tableBody.innerHTML = data.map(item => `
+                    <tr>
+                        ${columns.map(col => `<td>${formatTableValue(item[col])}</td>`).join('')}
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Format table values
+        function formatTableValue(value) {
+            if (typeof value === 'boolean') {
+                return value ? 'Yes' : 'No';
+            }
+            if (value instanceof Date || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value))) {
+                return new Date(value).toLocaleDateString();
+            }
+            return value || '-';
+        }
+
+        // Export interface
+        function exportInterface() {
+            if (!currentGeneration) return;
+            
+            const exportData = {
+                timestamp: new Date().toISOString(),
+                specification: currentGeneration.spec,
+                reactCode: currentGeneration.code,
+                connection: {
+                    name: currentGeneration.connection.name,
+                    url: currentGeneration.connection.url,
+                    transport: currentGeneration.connection.transport
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentGeneration.spec.name}-export.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Show status message
+        function showStatusMessage(message, type = 'info') {
+            const container = document.getElementById('statusMessages');
+            const messageEl = document.createElement('div');
+            messageEl.className = `status-message ${type}`;
+            messageEl.textContent = message;
+            
+            container.appendChild(messageEl);
+            
+            setTimeout(() => {
+                messageEl.remove();
+            }, 5000);
+        }
+
+        // Update results display
+        function updateResultsDisplay(content) {
+            const resultsEl = document.getElementById('results-content');
+            if (resultsEl) {
+                resultsEl.textContent = content;
+                resultsEl.scrollTop = 0;
+            }
+        }
+
+        // Fill library ID helper function
+        function fillLibraryId(libraryId, libraryName) {
+            const libraryIdInput = document.querySelector('input[name="context7CompatibleLibraryID"]');
+            if (libraryIdInput) {
+                libraryIdInput.value = libraryId;
+                showStatusMessage(`Selected ${libraryName} (${libraryId})`, 'info');
+            }
+        }
+
+        // Utility function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

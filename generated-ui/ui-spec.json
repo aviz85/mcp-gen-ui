@@ -1,0 +1,25 @@
+{
+  "version": "1.0.0",
+  "name": "CustomInterface",
+  "description": "Generated interface based on your requirements",
+  "components": [
+    {
+      "type": "custom",
+      "title": "Custom Component",
+      "description": "Generated for: \"Build a calculator app with basic operations\"",
+      "fields": [
+        {
+          "name": "input",
+          "label": "Input",
+          "type": "text",
+          "placeholder": "Enter your input"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "tools": [],
+    "resources": [],
+    "prompts": []
+  }
+}

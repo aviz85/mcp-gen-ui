@@ -1,6 +1,6 @@
 # MCP Gen UI
 
-A unified client UI and LLM-assisted UI generator for Model Context Protocol (MCP) servers.
+A clean, professional AI-powered interface generator that creates functional UIs based on MCP server capabilities.
 
 ## Features
 
@@ -37,39 +37,19 @@ A unified client UI and LLM-assisted UI generator for Model Context Protocol (MC
 
 ## Quick Start
 
-### Prerequisites
-- Node.js >= 18.0.0
-- npm >= 9.0.0
+1. **Start the MCP server:**
+   ```bash
+   cd servers/reference && npm run dev
+   ```
 
-### Installation
+2. **Serve the interface:**
+   ```bash
+   python3 -m http.server 8080
+   ```
 
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/mcp-gen-ui.git
-cd mcp-gen-ui
-
-# Install dependencies
-npm install
-
-# Copy environment variables
-cp .env.example .env
-# Edit .env with your configuration
-```
-
-### Development
-
-```bash
-# Start all development servers
-npm run dev
-
-# Or use the CLI
-npx mcp-ui dev
-```
-
-This starts:
-- Web UI at http://localhost:3000
-- MCP Reference Server at http://localhost:3002
-- Preview App at http://localhost:3001
+3. **Open the interface:**
+   - Clean version: http://localhost:8080/clean-generative-ui.html
+   - Advanced version: http://localhost:8080/ultra-beautiful-generative-ui.html
 
 ### Using the CLI
 

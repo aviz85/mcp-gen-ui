@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Gen UI Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .server-status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .connected {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 5px 0;
+            box-sizing: border-box;
+        }
+        .tool-list {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        .tool-item {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .tool-item:hover {
+            background-color: #f8f9fa;
+        }
+        .tool-item.selected {
+            border-color: #007bff;
+            background-color: #e7f3ff;
+        }
+        .result {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 MCP Gen UI Demo</h1>
+    
+    <div class="container">
+        <div id="status" class="server-status disconnected">
+            Disconnected from MCP Server
+        </div>
+        
+        <button id="connect-btn" onclick="connectToServer()">Connect to MCP Server</button>
+        <button id="disconnect-btn" onclick="disconnectFromServer()" disabled>Disconnect</button>
+    </div>
+
+    <div id="server-info" class="container" style="display: none;">
+        <h2>📊 Server Information</h2>
+        <div id="server-details"></div>
+    </div>
+
+    <div id="tools-section" class="container" style="display: none;">
+        <h2>🛠️ Available Tools</h2>
+        <div class="tool-list">
+            <div>
+                <h3>Tools List</h3>
+                <div id="tools-list"></div>
+            </div>
+            <div>
+                <h3>Tool Execution</h3>
+                <div id="tool-form"></div>
+                <div id="tool-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resources-section" class="container" style="display: none;">
+        <h2>📁 Available Resources</h2>
+        <div id="resources-list"></div>
+        <div id="resource-content"></div>
+    </div>
+
+    <script>
+        let isConnected = false;
+        let serverInfo = null;
+        let tools = [];
+        let resources = [];
+        let selectedTool = null;
+
+        const serverUrl = 'http://localhost:3002';
+
+        async function connectToServer() {
+            try {
+                document.getElementById('connect-btn').disabled = true;
+                updateStatus('Connecting...', false);
+
+                // Initialize connection
+                const initResponse = await fetch(`${serverUrl}/mcp/v1/initialize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '1',
+                        method: 'initialize',
+                        params: {
+                            protocolVersion: '2024-11-05',
+                            capabilities: { tools: {}, resources: {}, prompts: {} },
+                            clientInfo: { name: 'mcp-gen-ui-demo', version: '0.1.0' }
+                        }
+                    })
+                });
+
+                const initResult = await initResponse.json();
+                if (initResult.error) {
+                    throw new Error(initResult.error.message);
+                }
+
+                serverInfo = initResult.result;
+                isConnected = true;
+                
+                updateStatus('Connected to MCP Server', true);
+                document.getElementById('connect-btn').disabled = true;
+                document.getElementById('disconnect-btn').disabled = false;
+
+                // Load server capabilities
+                await loadServerInfo();
+                await loadTools();
+                await loadResources();
+
+            } catch (error) {
+                updateStatus(`Connection failed: ${error.message}`, false);
+                document.getElementById('connect-btn').disabled = false;
+            }
+        }
+
+        function disconnectFromServer() {
+            isConnected = false;
+            serverInfo = null;
+            tools = [];
+            resources = [];
+            selectedTool = null;
+
+            updateStatus('Disconnected from MCP Server', false);
+            document.getElementById('connect-btn').disabled = false;
+            document.getElementById('disconnect-btn').disabled = true;
+            
+            document.getElementById('server-info').style.display = 'none';
+            document.getElementById('tools-section').style.display = 'none';
+            document.getElementById('resources-section').style.display = 'none';
+        }
+
+        function updateStatus(message, connected) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `server-status ${connected ? 'connected' : 'disconnected'}`;
+        }
+
+        async function loadServerInfo() {
+            if (!serverInfo) return;
+
+            const serverDetails = document.getElementById('server-details');
+            serverDetails.innerHTML = `
+                <p><strong>Name:</strong> ${serverInfo.serverInfo.name}</p>
+                <p><strong>Version:</strong> ${serverInfo.serverInfo.version}</p>
+                <p><strong>Protocol Version:</strong> ${serverInfo.protocolVersion}</p>
+                <p><strong>Capabilities:</strong> ${Object.keys(serverInfo.capabilities).join(', ')}</p>
+            `;
+            document.getElementById('server-info').style.display = 'block';
+        }
+
+        async function loadTools() {
+            try {
+                const response = await fetch(`${serverUrl}/mcp/v1/tools/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '2',
+                        method: 'tools/list',
+                        params: {}
+                    })
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.error.message);
+                }
+
+                tools = result.result.tools;
+                renderTools();
+                document.getElementById('tools-section').style.display = 'block';
+
+            } catch (error) {
+                console.error('Failed to load tools:', error);
+            }
+        }
+
+        function renderTools() {
+            const toolsList = document.getElementById('tools-list');
+            toolsList.innerHTML = tools.map(tool => `
+                <div class="tool-item" onclick="selectTool('${tool.name}')">
+                    <strong>${tool.name}</strong>
+                    ${tool.description ? `<br><small>${tool.description}</small>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectTool(toolName) {
+            selectedTool = tools.find(t => t.name === toolName);
+            
+            // Update visual selection
+            document.querySelectorAll('.tool-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            // Render tool form
+            renderToolForm();
+        }
+
+        function renderToolForm() {
+            if (!selectedTool) return;
+
+            const toolForm = document.getElementById('tool-form');
+            const schema = selectedTool.inputSchema;
+            const properties = schema.properties || {};
+
+            let formHtml = `<h4>Execute: ${selectedTool.name}</h4>`;
+            
+            if (selectedTool.description) {
+                formHtml += `<p><em>${selectedTool.description}</em></p>`;
+            }
+
+            formHtml += '<form onsubmit="executeTool(event)">';
+            
+            for (const [fieldName, fieldSchema] of Object.entries(properties)) {
+                const required = schema.required?.includes(fieldName) ? ' *' : '';
+                formHtml += `<label>${fieldSchema.title || fieldName}${required}:</label>`;
+                
+                if (fieldSchema.type === 'number' || fieldSchema.type === 'integer') {
+                    formHtml += `<input type="number" name="${fieldName}" ${required ? 'required' : ''}>`;
+                } else if (fieldSchema.enum) {
+                    formHtml += `<select name="${fieldName}" ${required ? 'required' : ''}>`;
+                    formHtml += '<option value="">Select...</option>';
+                    fieldSchema.enum.forEach(option => {
+                        formHtml += `<option value="${option}">${option}</option>`;
+                    });
+                    formHtml += '</select>';
+                } else {
+                    formHtml += `<input type="text" name="${fieldName}" ${required ? 'required' : ''} placeholder="${fieldSchema.description || ''}">`;
+                }
+            }
+            
+            formHtml += '<button type="submit">Execute Tool</button>';
+            formHtml += '</form>';
+
+            toolForm.innerHTML = formHtml;
+        }
+
+        async function executeTool(event) {
+            event.preventDefault();
+            
+            if (!selectedTool) return;
+
+            const formData = new FormData(event.target);
+            const args = {};
+            
+            for (const [key, value] of formData.entries()) {
+                if (value !== '') {
+                    const fieldSchema = selectedTool.inputSchema.properties[key];
+                    if (fieldSchema.type === 'number' || fieldSchema.type === 'integer') {
+                        args[key] = Number(value);
+                    } else {
+                        args[key] = value;
+                    }
+                }
+            }
+
+            try {
+                const response = await fetch(`${serverUrl}/mcp/v1/tools/call`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '3',
+                        method: 'tools/call',
+                        params: { name: selectedTool.name, arguments: args }
+                    })
+                });
+
+                const result = await response.json();
+                
+                const resultDiv = document.getElementById('tool-result');
+                if (result.error) {
+                    resultDiv.innerHTML = `<div class="result error">Error: ${result.error.message}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result">${JSON.stringify(result.result, null, 2)}</div>`;
+                }
+
+            } catch (error) {
+                const resultDiv = document.getElementById('tool-result');
+                resultDiv.innerHTML = `<div class="result error">Execution failed: ${error.message}</div>`;
+            }
+        }
+
+        async function loadResources() {
+            try {
+                const response = await fetch(`${serverUrl}/mcp/v1/resources/list`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '4',
+                        method: 'resources/list',
+                        params: {}
+                    })
+                });
+
+                const result = await response.json();
+                if (result.error) {
+                    throw new Error(result.error.message);
+                }
+
+                resources = result.result.resources;
+                renderResources();
+                document.getElementById('resources-section').style.display = 'block';
+
+            } catch (error) {
+                console.error('Failed to load resources:', error);
+            }
+        }
+
+        function renderResources() {
+            const resourcesList = document.getElementById('resources-list');
+            resourcesList.innerHTML = resources.map(resource => `
+                <div class="tool-item" onclick="loadResource('${resource.uri}')">
+                    <strong>${resource.name}</strong>
+                    <br><small>${resource.uri}</small>
+                    ${resource.description ? `<br><em>${resource.description}</em>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function loadResource(uri) {
+            try {
+                const response = await fetch(`${serverUrl}/mcp/v1/resources/read`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        jsonrpc: '2.0',
+                        id: '5',
+                        method: 'resources/read',
+                        params: { uri }
+                    })
+                });
+
+                const result = await response.json();
+                
+                const contentDiv = document.getElementById('resource-content');
+                if (result.error) {
+                    contentDiv.innerHTML = `<div class="result error">Error: ${result.error.message}</div>`;
+                } else {
+                    const content = result.result;
+                    contentDiv.innerHTML = `
+                        <h4>Resource: ${uri}</h4>
+                        <div class="result">${content.text || content.blob || 'No content'}</div>
+                    `;
+                }
+
+            } catch (error) {
+                const contentDiv = document.getElementById('resource-content');
+                contentDiv.innerHTML = `<div class="result error">Failed to load resource: ${error.message}</div>`;
+            }
+        }
+
+        // Check if server is running on page load
+        window.onload = function() {
+            fetch(`${serverUrl}/health`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'ok') {
+                        updateStatus('MCP Server is running - Ready to connect', false);
+                    }
+                })
+                .catch(() => {
+                    updateStatus('MCP Server not available - Make sure it\'s running', false);
+                });
+        };
+    </script>
+</body>
+</html>
